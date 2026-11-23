@@ -1,0 +1,21 @@
+{
+  "name": "Attender — Classroom Attendance Management",
+  "short_name": "Attender",
+  "description": "Fast, accurate, and stress-free classroom attendance tracking.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F5F7F2",
+  "theme_color": "#0F76B0",
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

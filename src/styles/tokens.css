@@ -1,21 +1,26 @@
 :root {
-  --primary: #0e58bc;
-  --primary-hover: #0b4491;
-  --primary-subtle: #eef4fc;
-  --ink: #0f172a;
-  --muted: #64748b;
-  --paper: #f8fafc;
+  --primary: #0f76b0;
+  --primary-hover: #0c5e8c;
+  --primary-subtle: #ebf5fa;
+  --secondary: #4db3e6;
+  --secondary-subtle: #f0f8fd;
+  --tertiary: #072b4a;
+  --ink: #072b4a;
+  --muted: #54718c;
+  --paper: #f5f7f2;
   --surface: #ffffff;
-  --line: #e2e8f0;
-  --line-strong: #cbd5e1;
-  --success: #10b981;
-  --success-subtle: #ecfdf5;
-  --warning: #f59e0b;
-  --warning-subtle: #fffbeb;
-  --danger: #ef4444;
-  --danger-subtle: #fef2f2;
+  --line: #d9e4ec;
+  --line-strong: #b8ccd9;
+  --success: #2dbe8c;
+  --success-subtle: #edf9f4;
+  --warning: #f5b83d;
+  --warning-subtle: #fef8ec;
+  --danger: #ef5b5b;
+  --danger-subtle: #fdf1f1;
   --radius: 12px;
   --radius-sm: 8px;
-  --font-body:
+  --font-heading:
     'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-body:
+    'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 }

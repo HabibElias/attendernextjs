@@ -1,0 +1,44 @@
+[
+  {
+    "name": "Attender Blue (Primary)",
+    "hex": "#0F76B0",
+    "rgb": "15,118,176",
+    "cmyk": "91,33,0,31"
+  },
+  {
+    "name": "Sky Blue (Secondary)",
+    "hex": "#4DB3E6",
+    "rgb": "77,179,230",
+    "cmyk": "67,22,0,10"
+  },
+  {
+    "name": "Deep Navy (Tertiary)",
+    "hex": "#072B4A",
+    "rgb": "7,43,74",
+    "cmyk": "91,42,0,71"
+  },
+  {
+    "name": "Cloud (Neutral)",
+    "hex": "#F5F7F2",
+    "rgb": "245,247,242",
+    "cmyk": "1,0,2,3"
+  },
+  {
+    "name": "Present Green",
+    "hex": "#2DBE8C",
+    "rgb": "45,190,140",
+    "cmyk": "76,0,26,25"
+  },
+  {
+    "name": "Late Amber",
+    "hex": "#F5B83D",
+    "rgb": "245,184,61",
+    "cmyk": "0,25,75,4"
+  },
+  {
+    "name": "Absent Coral",
+    "hex": "#EF5B5B",
+    "rgb": "239,91,91",
+    "cmyk": "0,62,62,6"
+  }
+]

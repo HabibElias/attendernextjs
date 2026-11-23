@@ -2,8 +2,11 @@
   display: inline-flex;
   align-items: center;
   gap: 12px;
-  font-weight: 700;
-  color: var(--ink);
+  text-decoration: none;
+}
+.brand-image {
+  object-fit: contain;
+  display: block;
 }
 .brand-mark {
   display: grid;
@@ -13,10 +16,14 @@
   border-radius: 10px;
   background: var(--primary);
   color: #ffffff;
+  font-family: var(--font-heading);
   font-size: 18px;
+  font-weight: 700;
 }
 .brand-text {
+  font-family: var(--font-heading);
   font-size: 18px;
+  font-weight: 700;
   letter-spacing: -0.02em;
 }
 .brand-badge {

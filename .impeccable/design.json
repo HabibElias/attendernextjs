@@ -1,0 +1,126 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-23T12:30:00Z",
+  "title": "Design System: Attender",
+  "extensions": {
+    "colorMeta": {
+      "primary": {
+        "role": "primary",
+        "displayName": "Attender Blue",
+        "canonical": "#0F76B0",
+        "tonalRamp": [
+          "#072B4A",
+          "#0B4A78",
+          "#0C5E8C",
+          "#0F76B0",
+          "#4DB3E6",
+          "#9CC5DE",
+          "#DCEEF9",
+          "#EBF5FA"
+        ]
+      },
+      "secondary": {
+        "role": "secondary",
+        "displayName": "Sky Blue",
+        "canonical": "#4DB3E6",
+        "tonalRamp": [
+          "#1E6A8F",
+          "#2D8BB8",
+          "#4DB3E6",
+          "#7DC7ED",
+          "#B3E0F6",
+          "#E5F5FD"
+        ]
+      },
+      "neutral-bg": {
+        "role": "neutral",
+        "displayName": "Cloud Background",
+        "canonical": "#F5F7F2",
+        "tonalRamp": [
+          "#072B4A",
+          "#1B3D5E",
+          "#335375",
+          "#54718C",
+          "#8DA4B8",
+          "#B8CCD9",
+          "#D9E4EC",
+          "#F5F7F2"
+        ]
+      },
+      "success": {
+        "role": "success",
+        "displayName": "Present Green",
+        "canonical": "#2DBE8C",
+        "tonalRamp": [
+          "#0E543B",
+          "#167A57",
+          "#23A376",
+          "#2DBE8C",
+          "#5ED2AA",
+          "#A1E8D0",
+          "#EDF9F4"
+        ]
+      },
+      "warning": {
+        "role": "warning",
+        "displayName": "Late Amber",
+        "canonical": "#F5B83D",
+        "tonalRamp": [
+          "#78530E",
+          "#A87514",
+          "#D49520",
+          "#F5B83D",
+          "#F8CD71",
+          "#FCE7B3",
+          "#FEF8EC"
+        ]
+      },
+      "danger": {
+        "role": "danger",
+        "displayName": "Absent Coral",
+        "canonical": "#EF5B5B",
+        "tonalRamp": [
+          "#7A1818",
+          "#AC2525",
+          "#D93E3E",
+          "#EF5B5B",
+          "#F48A8A",
+          "#F9C3C3",
+          "#FDF1F1"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "heading": {
+        "fontFamily": "Poppins, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+        "weights": [600, 700]
+      },
+      "body": {
+        "fontFamily": "Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+        "weights": [400, 500, 600]
+      }
+    },
+    "assetCatalog": {
+      "favicon": "/favicon.ico",
+      "manifest": "/site.webmanifest",
+      "logos": {
+        "horizontalColor": "/images/brand/attender-secondary-color.png",
+        "horizontalWhite": "/images/brand/attender-secondary-white.png",
+        "stackedColor": "/images/brand/attender-primary-color.png",
+        "stackedWhite": "/images/brand/attender-primary-white.png",
+        "iconBlue": "/images/brand/attender-icon-blue-512.png",
+        "iconWhite": "/images/brand/attender-icon-white-512.png"
+      },
+      "illustrations": {
+        "classroom": "/images/illustrations/attender-classroom.svg",
+        "record": "/images/illustrations/attender-clear-record.svg",
+        "checkin": "/images/illustrations/attender-instant-checkin.svg"
+      },
+      "patterns": {
+        "light": "/images/patterns/attender-pattern-light.png",
+        "blue": "/images/patterns/attender-pattern-blue.png",
+        "navy": "/images/patterns/attender-pattern-navy.png"
+      }
+    }
+  }
+}
