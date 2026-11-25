@@ -20,33 +20,34 @@ colors:
   danger: "#EF5B5B"
   danger-subtle: "#FDF1F1"
 typography:
-  display:
+  heading1:
     fontFamily: "Poppins, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif"
-    fontSize: "2.25rem"
+    fontSize: "3.5rem"
     fontWeight: 700
+    lineHeight: 1.1
+    letterSpacing: "-0.03em"
+  heading2:
+    fontFamily: "Poppins, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif"
+    fontSize: "2rem"
+    fontWeight: 600
     lineHeight: 1.2
     letterSpacing: "-0.02em"
-  headline:
+  subheading:
     fontFamily: "Poppins, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif"
-    fontSize: "1.75rem"
-    fontWeight: 700
-    lineHeight: 1.25
-    letterSpacing: "-0.015em"
-  title:
-    fontFamily: "Poppins, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif"
-    fontSize: "1.125rem"
-    fontWeight: 600
-    lineHeight: 1.3
+    fontSize: "1.25rem"
+    fontWeight: 500
+    lineHeight: 1.4
   body:
     fontFamily: "Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif"
-    fontSize: "0.9375rem"
+    fontSize: "1.125rem"
     fontWeight: 400
-    lineHeight: 1.6
+    lineHeight: 1.65
   label:
-    fontFamily: "Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif"
-    fontSize: "0.8125rem"
+    fontFamily: "Poppins, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif"
+    fontSize: "0.75rem"
     fontWeight: 600
     lineHeight: 1.4
+    letterSpacing: "0.04em"
 rounded:
   sm: "8px"
   md: "12px"
@@ -131,12 +132,12 @@ The aesthetic is built directly on the **2026 Attender Brand Guidelines**:
 - **Body & Data Font**: `Inter` (Google Fonts, tall x-height, neutral readability, tabular numbers support)
 
 ### Scale
-- **Display** (Bold 700, 36px / 2.25rem, line-height 1.2, letter-spacing -0.02em): Splash titles, hero statements.
-- **Headline** (Bold 700, 28px / 1.75rem, line-height 1.25, letter-spacing -0.015em): Page titles (Dashboard, Classes, Sessions).
-- **Title** (Semi-bold 600, 18px / 1.125rem, line-height 1.3): Card headings, class names, dialog headers.
-- **Body** (Regular 400 / Medium 500, 15px / 0.9375rem, line-height 1.6): Paragraphs, descriptions, table cell text.
-- **Label** (Semi-bold 600, 13px / 0.8125rem, line-height 1.4): Field labels, chip badges, column headers.
-- **Code/Session Token** (Bold 700, 28px, letter-spacing 0.1em, `tabular-nums`): 6-digit session codes.
+- **Heading 1** (Bold 700, 56px / 3.5rem, line-height 1.1, letter-spacing -0.03em): Primary hero statements and major display moments.
+- **Heading 2** (SemiBold 600, 32px / 2rem, line-height 1.2, letter-spacing -0.02em): Section headers, modal titles, auth view headlines.
+- **Subheading** (Medium 500, 20px / 1.25rem, line-height 1.4): Feature card titles, section leads, step names.
+- **Body** (Regular 400, 18px / 1.125rem, line-height 1.65): Standard paragraphs, descriptions, explanatory text.
+- **Label** (SemiBold 600, 12px / 0.75rem, line-height 1.4, letter-spacing 0.04em, uppercase): Input labels, table column headers, metadata tags.
+- **Code/Session Token** (Bold 700, 24px–28px, letter-spacing 0.1em, `tabular-nums`): 6-digit session tokens.
 
 ## 4. Layout & Responsive Structure
 
@@ -169,13 +170,13 @@ public/
     icon-512.png                  512px Android/PWA splash icon
   images/
     brand/
-      attender-icon-blue.png      High-res primary icon mark
-      attender-icon-navy.png      Navy icon mark
-      attender-icon-white.png     White icon mark for dark backdrops
-      attender-primary-color.png  Stacked brand lockup (icon + wordmark)
-      attender-primary-white.png  Stacked brand lockup white
-      attender-secondary-color.png Horizontal brand lockup (ideal for headers)
-      attender-secondary-white.png Horizontal brand lockup white
+      attender-icon-blue.svg       Vector primary icon mark
+      attender-icon-white.svg      Vector white icon mark
+      attender-icon-navy.svg       Vector navy icon mark
+      attender-logo-horizontal.svg Vector horizontal brand lockup
+      attender-logo-horizontal-white.svg Vector white horizontal lockup
+      attender-logo-stacked.svg    Vector stacked brand lockup
+      attender-logo-stacked-white.svg Vector white stacked lockup
     illustrations/
       attender-classroom.svg      Classroom attendance scene
       attender-clear-record.svg   Checklist and verified record scene

@@ -11,7 +11,7 @@ interface BrandProps {
   priority?: boolean;
 }
 
-const BRAND_IMAGES: Record<
+const BRAND_SVGS: Record<
   BrandVariant,
   Record<
     BrandTheme,
@@ -20,13 +20,13 @@ const BRAND_IMAGES: Record<
 > = {
   icon: {
     color: {
-      src: '/images/brand/attender-icon-blue-512.png',
+      src: '/images/brand/attender-icon-blue.svg',
       width: 36,
       height: 36,
       className: 'brand-image h-9 w-9',
     },
     white: {
-      src: '/images/brand/attender-icon-white-512.png',
+      src: '/images/brand/attender-icon-white.svg',
       width: 36,
       height: 36,
       className: 'brand-image h-9 w-9',
@@ -34,30 +34,30 @@ const BRAND_IMAGES: Record<
   },
   stacked: {
     color: {
-      src: '/images/brand/attender-primary-color.png',
-      width: 180,
-      height: 68,
-      className: 'brand-image h-auto w-[180px]',
+      src: '/images/brand/attender-logo-stacked.svg',
+      width: 160,
+      height: 120,
+      className: 'brand-image h-auto w-[150px]',
     },
     white: {
-      src: '/images/brand/attender-primary-white.png',
-      width: 180,
-      height: 68,
-      className: 'brand-image h-auto w-[180px]',
+      src: '/images/brand/attender-logo-stacked-white.svg',
+      width: 160,
+      height: 120,
+      className: 'brand-image h-auto w-[150px]',
     },
   },
   horizontal: {
     color: {
-      src: '/images/brand/attender-secondary-color.png',
-      width: 160,
-      height: 36,
-      className: 'brand-image h-8 w-auto',
+      src: '/images/brand/attender-logo-horizontal.svg',
+      width: 180,
+      height: 38,
+      className: 'brand-image h-9 w-auto',
     },
     white: {
-      src: '/images/brand/attender-secondary-white.png',
-      width: 160,
-      height: 36,
-      className: 'brand-image h-8 w-auto',
+      src: '/images/brand/attender-logo-horizontal-white.svg',
+      width: 180,
+      height: 38,
+      className: 'brand-image h-9 w-auto',
     },
   },
 };
@@ -68,7 +68,7 @@ export function Brand({
   className = '',
   priority = false,
 }: BrandProps) {
-  const asset = BRAND_IMAGES[variant][theme];
+  const asset = BRAND_SVGS[variant][theme];
   const layout =
     variant === 'stacked' ? 'flex-col items-center text-center' : '';
 

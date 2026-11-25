@@ -22,11 +22,12 @@ button:disabled {
   justify-content: center;
   align-items: center;
   gap: 10px;
-  padding: 12px 20px;
-  min-height: 44px;
+  padding: 12px 24px;
+  min-height: 48px;
   border: 1px solid transparent;
   border-radius: var(--radius-sm);
-  font-size: 14px;
+  font-family: var(--font-heading);
+  font-size: 15px;
   font-weight: 600;
   line-height: 1.4;
   transition:
@@ -61,6 +62,7 @@ button:disabled {
 }
 .text-link {
   color: var(--primary);
+  font-family: var(--font-heading);
   font-weight: 600;
   text-decoration: underline;
   text-underline-offset: 4px;
@@ -69,8 +71,8 @@ button:disabled {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
   border: 1px solid var(--line);
   border-radius: var(--radius-sm);
   background: #ffffff;

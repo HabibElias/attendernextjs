@@ -1,3 +1,4 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@500;600;700&display=swap');
 @import 'tailwindcss';
 @import '../styles/tokens.css';
 @import '../styles/base.css';
@@ -6,3 +7,10 @@
 @import '../styles/auth-layout.css';
 @import '../styles/auth-fields.css';
 @import '../styles/staff-shell.css';
+@import '../styles/landing.css';
+
+@theme {
+  --font-heading: var(--font-poppins), 'Poppins', sans-serif;
+  --font-body: var(--font-inter), 'Inter', sans-serif;
+  --font-sans: var(--font-inter), 'Inter', sans-serif;
+}
