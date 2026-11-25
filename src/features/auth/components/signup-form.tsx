@@ -3,6 +3,8 @@
 import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
+import { Lineicons } from '@lineiconshq/react-lineicons';
+import { ArrowRightStroke } from '@lineiconshq/free-icons';
 import { Input } from '@/components/ui/input';
 import { PasswordInput } from '@/components/ui/password-input';
 import { signupAction } from '../actions/auth-actions';
@@ -104,6 +106,29 @@ function PasswordFields({
   );
 }
 
+function SignupActions({ isPending }: { isPending: boolean }) {
+  return (
+    <>
+      <button
+        type="submit"
+        disabled={isPending}
+        className="landing-btn-solid w-full mt-4"
+      >
+        <span>
+          {isPending ? 'Creating Account...' : 'Continue to Role Setup'}
+        </span>
+        <Lineicons icon={ArrowRightStroke} size={16} />
+      </button>
+      <p className="auth-footer">
+        Already have an account?{' '}
+        <Link href="/login" className="text-link">
+          Sign In
+        </Link>
+      </p>
+    </>
+  );
+}
+
 export function SignupForm() {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
@@ -148,19 +173,7 @@ export function SignupForm() {
         setConfirm={setConfirmPassword}
         disabled={isPending}
       />
-      <button
-        type="submit"
-        disabled={isPending}
-        className="button button-primary w-full mt-6"
-      >
-        {isPending ? 'Creating Account...' : 'Continue to Role Setup'}
-      </button>
-      <p className="auth-footer">
-        Already have an account?{' '}
-        <Link href="/login" className="text-link">
-          Sign In
-        </Link>
-      </p>
+      <SignupActions isPending={isPending} />
     </form>
   );
 }

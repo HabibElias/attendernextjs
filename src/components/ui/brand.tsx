@@ -68,7 +68,8 @@ export function Brand({
   className = '',
   priority = false,
 }: BrandProps) {
-  const asset = BRAND_SVGS[variant][theme];
+  const lightAsset = BRAND_SVGS[variant][theme];
+  const darkAsset = BRAND_SVGS[variant].white;
   const layout =
     variant === 'stacked' ? 'flex-col items-center text-center' : '';
 
@@ -79,13 +80,23 @@ export function Brand({
       aria-label="Attender Home"
     >
       <Image
-        src={asset.src}
+        src={lightAsset.src}
         alt="Attender"
-        width={asset.width}
-        height={asset.height}
+        width={lightAsset.width}
+        height={lightAsset.height}
         priority={priority}
-        className={asset.className}
+        className={`${lightAsset.className} ${theme === 'color' ? 'theme-only-light' : ''}`.trim()}
       />
+      {theme === 'color' && (
+        <Image
+          src={darkAsset.src}
+          alt="Attender"
+          width={darkAsset.width}
+          height={darkAsset.height}
+          priority={priority}
+          className={`${darkAsset.className} theme-only-dark`}
+        />
+      )}
     </Link>
   );
 }

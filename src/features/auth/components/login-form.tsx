@@ -3,6 +3,8 @@
 import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
+import { Lineicons } from '@lineiconshq/react-lineicons';
+import { ArrowRightStroke } from '@lineiconshq/free-icons';
 import { Input } from '@/components/ui/input';
 import { PasswordInput } from '@/components/ui/password-input';
 import { loginAction } from '../actions/auth-actions';
@@ -14,23 +16,22 @@ interface DemoProps {
 
 function DemoButtons({ onFill, disabled }: DemoProps) {
   return (
-    <div className="mt-6 pt-6 border-t border-[var(--line)] flex items-center justify-between text-xs text-[var(--muted)]">
+    <div className="mt-6 pt-5 border-t border-[var(--line)] flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--muted)]">
       <span>Demo quick fill:</span>
       <div className="flex items-center gap-2">
         <button
           type="button"
           onClick={() => onFill('teacher')}
           disabled={disabled}
-          className="font-semibold text-[var(--primary)] hover:underline"
+          className="px-3 py-1.5 rounded-full border border-[var(--line)] bg-[var(--paper)] font-semibold text-[var(--ink)] hover:border-[var(--primary)] hover:text-[var(--primary)] transition-colors"
         >
           Instructor
         </button>
-        <span>•</span>
         <button
           type="button"
           onClick={() => onFill('student')}
           disabled={disabled}
-          className="font-semibold text-[var(--primary)] hover:underline"
+          className="px-3 py-1.5 rounded-full border border-[var(--line)] bg-[var(--paper)] font-semibold text-[var(--ink)] hover:border-[var(--primary)] hover:text-[var(--primary)] transition-colors"
         >
           Student
         </button>
@@ -130,9 +131,10 @@ export function LoginForm() {
       <button
         type="submit"
         disabled={isPending}
-        className="button button-primary w-full mt-6"
+        className="landing-btn-solid w-full mt-4"
       >
-        {isPending ? 'Signing in...' : 'Sign In'}
+        <span>{isPending ? 'Signing in...' : 'Sign In'}</span>
+        <Lineicons icon={ArrowRightStroke} size={16} />
       </button>
       <DemoButtons onFill={fillDemo} disabled={isPending} />
       <p className="auth-footer">

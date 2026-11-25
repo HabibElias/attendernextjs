@@ -19,8 +19,14 @@ export const metadata: Metadata = {
 export default function HomePage() {
   return (
     <div className="landing-shell">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:px-4 focus:py-2 focus:rounded-lg focus:bg-[var(--primary)] focus:text-white"
+      >
+        Skip to content
+      </a>
       <LandingNav />
-      <main id="top">
+      <main id="main-content">
         <LandingHero />
         <LandingPartners />
         <LandingBentoFeatures />

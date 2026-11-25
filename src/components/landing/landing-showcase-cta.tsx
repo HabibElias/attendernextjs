@@ -1,37 +1,34 @@
-import Image from 'next/image';
 import Link from 'next/link';
-import { ArrowDown } from 'lucide-react';
+import { Lineicons } from '@lineiconshq/react-lineicons';
+import { ArrowRightStroke } from '@lineiconshq/free-icons';
+import { ScrollReveal } from './scroll-reveal';
+import { ShowcasePhones } from './showcase-phones';
 
 export function LandingShowcaseCta() {
   return (
-    <section className="py-16 md:py-24 text-center bg-[var(--paper)] border-y border-[var(--line)] overflow-hidden">
-      <div className="max-w-[1160px] mx-auto px-6">
-        <h2 className="font-heading text-[32px] md:text-[44px] font-bold text-[var(--ink)] tracking-tight mb-3">
+    <section className="pt-16 pb-6 md:pt-24 md:pb-10 bg-[var(--surface)] overflow-hidden">
+      <ScrollReveal className="max-w-[1160px] mx-auto px-4 sm:px-6 flex flex-col items-center text-center">
+        <h2 className="font-heading text-[30px] sm:text-[38px] md:text-[44px] font-bold text-[var(--ink)] tracking-[-0.02em] leading-[1.12] pb-6 max-w-[620px] mx-auto">
           Ready to make attendance{' '}
-          <span className="text-[var(--primary)]">simple</span>?
+          <span className="landing-accent-italic text-[var(--headline-accent)]">
+            simple
+          </span>
+          ?
         </h2>
-        <p className="font-body text-[16px] md:text-[18px] text-[var(--muted)] max-w-[540px] mx-auto mb-8">
-          Help your school record accurate attendance in seconds, starting
-          today.
+        <p className="font-body text-[16px] md:text-[18px] text-[var(--muted)] leading-[1.8] max-w-[480px] mx-auto pb-10 text-balance">
+          Help your teachers and students record accurate attendance in seconds,
+          starting today.
         </p>
 
         <div className="flex justify-center mb-12">
           <Link href="/signup" className="landing-btn-solid">
-            <span>Download free</span>
-            <ArrowDown className="w-4 h-4" />
+            <span>Get started free</span>
+            <Lineicons icon={ArrowRightStroke} size={16} />
           </Link>
         </div>
 
-        <div className="max-w-[920px] mx-auto">
-          <Image
-            src="/images/landing/cta-phones.png"
-            alt="Attender App on multiple devices"
-            width={920}
-            height={460}
-            className="w-full h-auto object-contain mx-auto drop-shadow-md"
-          />
-        </div>
-      </div>
+        <ShowcasePhones />
+      </ScrollReveal>
     </section>
   );
 }

@@ -1,31 +1,62 @@
 import Link from 'next/link';
+import { Lineicons } from '@lineiconshq/react-lineicons';
+import { ArrowAngularTopRightStroke } from '@lineiconshq/free-icons';
+import { Brand } from '@/components/ui/brand';
 
-function ProductColumn() {
+function FooterLink({
+  href,
+  label,
+  isRoute = false,
+}: {
+  href: string;
+  label: string;
+  isRoute?: boolean;
+}) {
+  const className =
+    'group inline-flex items-center gap-1.5 py-1.5 text-[14px] text-[#DCEEF9] hover:text-[var(--accent-bright)] transition-colors duration-150';
+  const content = (
+    <>
+      <span>{label}</span>
+      <Lineicons
+        icon={ArrowAngularTopRightStroke}
+        size={13}
+        className="opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-150"
+      />
+    </>
+  );
+
+  if (isRoute) {
+    return (
+      <Link href={href} className={className}>
+        {content}
+      </Link>
+    );
+  }
+  return (
+    <a href={href} className={className}>
+      {content}
+    </a>
+  );
+}
+
+function MenusColumn() {
   return (
     <div>
-      <h4 className="font-heading font-semibold text-[var(--ink)] mb-3">
-        Product
+      <h4 className="font-heading text-[14px] font-semibold text-white mb-3">
+        Menus
       </h4>
-      <ul className="flex flex-col gap-2 text-[var(--muted)]">
+      <ul className="flex flex-col gap-1">
         <li>
-          <a href="#features" className="hover:text-[var(--primary)]">
-            Features
-          </a>
+          <FooterLink href="#features" label="Features" />
         </li>
         <li>
-          <a href="#how" className="hover:text-[var(--primary)]">
-            How it works
-          </a>
+          <FooterLink href="#how" label="How it works" />
         </li>
         <li>
-          <a href="#pricing" className="hover:text-[var(--primary)]">
-            Pricing
-          </a>
+          <FooterLink href="#pricing" label="Pricing" />
         </li>
         <li>
-          <a href="#faq" className="hover:text-[var(--primary)]">
-            FAQ
-          </a>
+          <FooterLink href="#faq" label="FAQ" />
         </li>
       </ul>
     </div>
@@ -35,24 +66,18 @@ function ProductColumn() {
 function PortalsColumn() {
   return (
     <div>
-      <h4 className="font-heading font-semibold text-[var(--ink)] mb-3">
+      <h4 className="font-heading text-[14px] font-semibold text-white mb-3">
         Portals
       </h4>
-      <ul className="flex flex-col gap-2 text-[var(--muted)]">
+      <ul className="flex flex-col gap-1">
         <li>
-          <Link href="/login" className="hover:text-[var(--primary)]">
-            Sign In
-          </Link>
+          <FooterLink href="/login" label="Sign in" isRoute />
         </li>
         <li>
-          <Link href="/signup" className="hover:text-[var(--primary)]">
-            Instructor Sign Up
-          </Link>
+          <FooterLink href="/signup" label="Create account" isRoute />
         </li>
         <li>
-          <Link href="/scan" className="hover:text-[var(--primary)]">
-            Student Scanner
-          </Link>
+          <FooterLink href="/onboarding" label="Role onboarding" isRoute />
         </li>
       </ul>
     </div>
@@ -62,48 +87,49 @@ function PortalsColumn() {
 function ContactColumn() {
   return (
     <div>
-      <h4 className="font-heading font-semibold text-[var(--ink)] mb-3">
+      <h4 className="font-heading text-[14px] font-semibold text-white mb-3">
         Contact
       </h4>
-      <p className="text-[var(--muted)] mb-1">hello@attender.app</p>
-      <p className="text-[var(--muted)] text-xs">Mon – Fri, 9am – 5pm</p>
+      <ul className="flex flex-col gap-1">
+        <li>
+          <FooterLink
+            href="mailto:hello@attender.app"
+            label="hello@attender.app"
+          />
+        </li>
+        <li className="py-1.5 text-[13px] text-[#DCEEF9]">
+          Mon – Fri, 9:00 AM – 5:00 PM
+        </li>
+      </ul>
     </div>
   );
 }
 
 export function LandingFooter() {
   return (
-    <footer className="landing-footer">
-      <div className="max-w-[1160px] mx-auto px-6">
-        <div className="flex flex-col md:flex-row justify-between gap-12 pb-12 border-b border-[var(--line)]">
-          <div className="max-w-[320px]">
-            <h3 className="font-heading font-bold text-[22px] text-[var(--primary)] mb-2">
-              Attender
-            </h3>
-            <p className="text-[14px] text-[var(--muted)] leading-relaxed">
-              Every student, accounted for. Precision classroom attendance
-              management.
+    <footer className="bg-[var(--surface)] px-4 sm:px-6 pt-4 pb-8 sm:pb-12 mt-auto">
+      <div className="max-w-[1160px] mx-auto rounded-[28px] sm:rounded-[32px] bg-[var(--landing-navy)] text-white border border-white/15 shadow-[0_24px_54px_-16px_rgba(16,99,158,0.32)] p-8 sm:p-11 lg:p-12">
+        <div className="flex flex-col md:flex-row justify-between gap-10 pb-10 border-b border-white/15">
+          <div className="max-w-[300px]">
+            <Brand variant="horizontal" theme="white" />
+            <p className="text-[14px] text-[#DCEEF9] leading-relaxed mt-3.5">
+              Every student, accounted for. Precision classroom attendance for
+              modern schools.
             </p>
           </div>
 
-          <div className="grid grid-cols-2 md:grid-cols-3 gap-8 text-[14px]">
-            <ProductColumn />
-            <PortalsColumn />
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-8 sm:gap-10">
             <ContactColumn />
+            <MenusColumn />
+            <PortalsColumn />
           </div>
         </div>
 
-        <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-[13px] text-[var(--muted)]">
-          <p>
-            © {new Date().getFullYear()} Attender System. All rights reserved.
-          </p>
-          <div className="flex gap-6">
-            <Link href="/privacy" className="hover:text-[var(--primary)]">
-              Privacy Policy
-            </Link>
-            <Link href="/terms" className="hover:text-[var(--primary)]">
-              Terms of Service
-            </Link>
+        <div className="pt-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-[13px] text-[#DCEEF9]">
+          <p>© 2026 Attender. All rights reserved.</p>
+          <div className="flex flex-wrap gap-6">
+            <FooterLink href="#top" label="Back to top" />
+            <FooterLink href="mailto:hello@attender.app" label="Support" />
           </div>
         </div>
       </div>

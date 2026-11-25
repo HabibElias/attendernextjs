@@ -18,6 +18,8 @@
     "check": "pnpm typecheck && pnpm lint && pnpm format:check && pnpm test"
   },
   "dependencies": {
+    "@lineiconshq/free-icons": "^1.0.7",
+    "@lineiconshq/react-lineicons": "^1.0.5",
     "@tailwindcss/postcss": "4.3.5",
     "clsx": "2.1.1",
     "lucide-react": "^1.16.0",

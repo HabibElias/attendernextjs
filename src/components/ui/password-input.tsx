@@ -1,6 +1,8 @@
 'use client';
 
 import { useState, type ComponentProps } from 'react';
+import { Lineicons } from '@lineiconshq/react-lineicons';
+import { EyeStroke, Locked1Stroke } from '@lineiconshq/free-icons';
 import { Input } from './input';
 
 type Props = Omit<ComponentProps<typeof Input>, 'type'> & { label: string };
@@ -25,9 +27,9 @@ export function PasswordInput({ label, disabled, id, ...props }: Props) {
         aria-controls={id}
         title={action}
         onClick={() => setVisible((prev) => !prev)}
-        className="absolute right-2 px-2 py-1 text-xs font-semibold text-slate-500 hover:text-slate-800"
+        className="absolute right-1.5 w-10 h-10 rounded-lg inline-flex items-center justify-center text-[var(--muted)] hover:text-[var(--primary)] transition-colors"
       >
-        {visible ? 'Hide' : 'Show'}
+        <Lineicons icon={visible ? Locked1Stroke : EyeStroke} size={17} />
       </button>
     </div>
   );

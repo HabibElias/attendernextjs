@@ -8,6 +8,8 @@
 @import '../styles/auth-fields.css';
 @import '../styles/staff-shell.css';
 @import '../styles/landing.css';
+@import '../styles/landing-glass.css';
+@import '../styles/landing-motion.css';
 
 @theme {
   --font-heading: var(--font-poppins), 'Poppins', sans-serif;

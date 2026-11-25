@@ -8,12 +8,12 @@ export const metadata: Metadata = {
 
 export default function LoginPage() {
   return (
-    <div className="w-full max-w-md mx-auto">
-      <div className="mb-8">
-        <h1 className="font-heading font-semibold text-[32px] leading-tight text-(--ink)">
+    <div className="auth-card mx-auto">
+      <div className="mb-7">
+        <h1 className="font-heading font-bold text-[28px] sm:text-[32px] leading-tight tracking-[-0.02em] text-[var(--ink)]">
           Welcome back
         </h1>
-        <p className="font-body font-normal text-[18px] text-(--muted) mt-2">
+        <p className="font-body font-normal text-[16px] text-[var(--muted)] mt-2.5 leading-relaxed">
           Sign in to access your classes and attendance records.
         </p>
       </div>

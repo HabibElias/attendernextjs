@@ -2,7 +2,14 @@
 
 import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
-import { BookOpen, GraduationCap } from 'lucide-react';
+import { Lineicons } from '@lineiconshq/react-lineicons';
+import type { LineiconsProps } from '@lineiconshq/react-lineicons';
+import {
+  ArrowRightStroke,
+  Book1Stroke,
+  CheckStroke,
+  GraduationCap1Stroke,
+} from '@lineiconshq/free-icons';
 import { completeOnboardingAction } from '../actions/auth-actions';
 
 interface CardProps {
@@ -11,7 +18,7 @@ interface CardProps {
   onSelect: (v: 'teacher' | 'student') => void;
   title: string;
   description: string;
-  icon: typeof BookOpen;
+  icon: LineiconsProps['icon'];
 }
 
 function RoleCard({
@@ -20,7 +27,7 @@ function RoleCard({
   onSelect,
   title,
   description,
-  icon: Icon,
+  icon,
 }: CardProps) {
   return (
     <label
@@ -35,17 +42,33 @@ function RoleCard({
         onChange={() => onSelect(value)}
         className="sr-only"
       />
-      <div className="role-icon-box">
-        <Icon className="w-5 h-5" />
+      <div
+        aria-hidden="true"
+        className={`pointer-events-none absolute -right-4 -bottom-4 -rotate-45 text-[var(--primary)] transition-opacity ${
+          selected ? 'opacity-[0.16]' : 'opacity-[0.09]'
+        }`}
+      >
+        <Lineicons icon={icon} size={92} />
       </div>
-      <div className="flex-1">
-        <span className="font-bold text-[var(--ink)] text-base block mb-1">
+
+      <div className="relative z-10 flex-1 pr-2">
+        <span className="font-heading font-semibold text-[var(--ink)] text-[16px] block mb-1.5">
           {title}
         </span>
-        <p className="text-xs text-[var(--muted)] leading-relaxed">
+        <p className="text-[13px] text-[var(--muted)] leading-[1.6]">
           {description}
         </p>
       </div>
+
+      <span
+        className={`relative z-10 w-6 h-6 rounded-full border flex items-center justify-center shrink-0 mt-0.5 transition-colors ${
+          selected
+            ? 'bg-[var(--primary)] border-[var(--primary)] text-white'
+            : 'border-[var(--line-strong)] bg-[var(--surface)] text-transparent'
+        }`}
+      >
+        <Lineicons icon={CheckStroke} size={12} strokeWidth={2.4} />
+      </span>
     </label>
   );
 }
@@ -82,7 +105,7 @@ export function OnboardingForm() {
           selected={role === 'teacher'}
           onSelect={setRole}
           title="Instructor / Faculty"
-          icon={BookOpen}
+          icon={Book1Stroke}
           description="Schedule classes, launch dynamic QR sessions, and export compliance attendance logs."
         />
         <RoleCard
@@ -90,8 +113,8 @@ export function OnboardingForm() {
           selected={role === 'student'}
           onSelect={setRole}
           title="Student / Learner"
-          icon={GraduationCap}
-          description="Scan classroom QR codes in < 3 seconds, input fallback tokens, and track course records."
+          icon={GraduationCap1Stroke}
+          description="Scan classroom QR codes in under 3 seconds, input fallback tokens, and track course records."
         />
       </div>
       <p className="text-xs text-[var(--muted)] text-center mb-6">
@@ -100,11 +123,14 @@ export function OnboardingForm() {
       <button
         type="submit"
         disabled={isPending}
-        className="button button-primary w-full"
+        className="landing-btn-solid w-full"
       >
-        {isPending
-          ? 'Finalizing Profile...'
-          : `Confirm as ${role === 'teacher' ? 'Instructor' : 'Student'}`}
+        <span>
+          {isPending
+            ? 'Finalizing Profile...'
+            : `Confirm as ${role === 'teacher' ? 'Instructor' : 'Student'}`}
+        </span>
+        <Lineicons icon={ArrowRightStroke} size={16} />
       </button>
     </form>
   );
