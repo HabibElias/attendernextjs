@@ -40,7 +40,7 @@ Classrooms with varying network quality and diverse student devices (primarily s
 - **Visual Stance**: Academic clarity, professional confidence, zero visual noise.
 - **Primary Color**: `#0F76B0` (Attender Blue — reliable, institutional, calm).
 - **Secondary & Tertiary**: `#4DB3E6` (Sky Blue) and `#072B4A` (Deep Navy).
-- **Neutral Canvas**: `#F5F7F2` (Cloud).
+- **Neutral Canvas**: `#F6F8FB` (Ice Neutral).
 - **Typography**: Poppins (Headings) and Inter (Body).
 
 ## Product Principles

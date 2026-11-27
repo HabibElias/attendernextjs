@@ -7,7 +7,7 @@ colors:
   primary-subtle: "#EBF5FA"
   secondary: "#4DB3E6"
   tertiary: "#072B4A"
-  neutral-bg: "#F5F7F2"
+  neutral-bg: "#F6F8FB"
   neutral-surface: "#FFFFFF"
   neutral-ink: "#072B4A"
   neutral-muted: "#54718C"
@@ -97,7 +97,7 @@ Attender eliminates chaotic roll-call spreadsheets and slow paper sheets with au
 The aesthetic is built directly on the **2026 Attender Brand Guidelines**:
 - **Attender Blue (`#0F76B0`)**: Confident, focused, and trustworthy academic anchor.
 - **Deep Navy (`#072B4A`)**: Authoritative institutional typography and structural contrast.
-- **Cloud Neutral (`#F5F7F2`)**: Soft, tactile canvas replacing harsh cold whites.
+- **Ice Neutral (`#F6F8FB`)**: Crisp, cool-tinted light canvas harmonizing with Deep Navy and Attender Blue.
 - **Sky Blue (`#4DB3E6`)**: Vibrant accent for secondary highlights and interactive cues.
 - **Semantic Signals**: Present Green (`#2DBE8C`), Late Amber (`#F5B83D`), and Absent Coral (`#EF5B5B`).
 
@@ -109,10 +109,10 @@ The aesthetic is built directly on the **2026 Attender Brand Guidelines**:
 - **Attender Blue Subtle** (`#EBF5FA`): Soft selection tint, table highlight rows, and active badge backgrounds.
 - **Sky Blue** (`#4DB3E6`, RGB 77,179,230): Secondary accents, progress rings, and illustration accents.
 - **Deep Navy** (`#072B4A`, RGB 7,43,74): Tertiary brand anchor, header text, high-contrast dark surfaces, and auth headers.
-- **Deep Ocean Navy** (`#0B4A78`, RGB 11,74,120 / `--landing-navy`): Lighter dark surface from the `primary.tonalRamp` used for landing page showcase containers, bento cards, pricing card, contact banner, and footer. Pair with `#FFFFFF` headings, `#DCEEF9` secondary body copy, `#4DB3E6` highlights, and `rgba(255, 255, 255, 0.14–0.25)` borders while leaving `--paper` (`#F5F7F2`) untouched for app and auth routes.
+- **Deep Ocean Navy** (`#0B4A78`, RGB 11,74,120 / `--landing-navy`): Lighter dark surface from the `primary.tonalRamp` used for landing page showcase containers, bento cards, pricing card, contact banner, and footer. Pair with `#FFFFFF` headings, `#DCEEF9` secondary body copy, `#4DB3E6` highlights, and `rgba(255, 255, 255, 0.14–0.25)` borders while leaving `--paper` (`#F6F8FB`) untouched for app and auth routes.
 
 ### Neutrals
-- **Cloud** (`#F5F7F2`, RGB 245,247,242): Global canvas background; warm, humane, and restful on eyes.
+- **Ice Neutral** (`#F6F8FB`, RGB 246,248,251): Global canvas background; crisp, balanced, and free of yellow-green tint.
 - **Pure White Surface** (`#FFFFFF`): Raised cards, modals, dropdown menus, and input surfaces.
 - **Muted Navy Slate** (`#54718C`): Secondary captions, timestamps, placeholder text, and subheaders.
 - **Structural Line** (`#D9E4EC`): Card borders, table dividers, and subtle structural frames.
@@ -142,7 +142,7 @@ The aesthetic is built directly on the **2026 Attender Brand Guidelines**:
 
 ## 4. Layout & Responsive Structure
 
-- **Desktop (1024px+)**: Two-column layout with 240px persistent Deep Navy sidebar (`#072B4A`) and scrollable Cloud canvas (`#F5F7F2`).
+- **Desktop (1024px+)**: Two-column layout with 240px persistent Deep Navy sidebar (`#072B4A`) and scrollable Ice Neutral canvas (`#F6F8FB`).
 - **Mobile (360px–767px)**: Single-column view with top app bar, bottom navigation bar (Home, Classes, Scan, Profile), and full-bleed action sheets.
 - **Equal Edges**: 16px horizontal gutter on mobile, 24px on tablet, 32px on desktop.
 
@@ -202,7 +202,7 @@ public/
 
 ## 8. Accessibility & Quality Rules
 
-- **Contrast**: All text meets WCAG AA standards (minimum 4.5:1 for body copy; Deep Navy `#072B4A` against Cloud `#F5F7F2` achieves 12.8:1; `#FFFFFF` and `#DCEEF9` on `#0B4A78` exceed 7:1).
+- **Contrast**: All text meets WCAG AA standards (minimum 4.5:1 for body copy; Deep Navy `#072B4A` against Ice Neutral `#F6F8FB` exceeds 13:1; `#FFFFFF` and `#DCEEF9` on `#0B4A78` exceed 7:1).
 - **Reduced Motion**: Respect `prefers-reduced-motion` across all micro-interactions and scroll reveals.
 - **Focus Rings**: Standard 2px solid `#0F76B0` with 2px offset on all keyboard focusables.
 
@@ -213,7 +213,7 @@ public/
 - **Floating Island Header**: Use a sticky rounded-full pill island (`top-3 sm:top-4`, `h-[64px]`, `backdrop-blur`) with a detached floating rounded drawer (`rounded-3xl`) on mobile. Never combine `.icon-button` (`display: inline-flex`) with Tailwind `md:hidden` because `controls.css` overrides `display: none` on desktop.
 - **Full-Screen Split Hero**: Cap viewport height with `lg:min-h-[min(calc(100svh-76px),860px)]` so tall monitors do not over-stretch the hero. Keep the left copy clean (no eyebrow pill) with generous vertical rhythm, and anchor the `#0B4A78` phone showcase flush to the bottom-right with only the top-left corner rounded (`rounded-tl-[44px] lg:rounded-tl-[64px]`). Anchor floating status chips relative to the phone wrapper, and clear them above the top bezel on `<640px` mobile.
 - **Flush-Bottom Phone Mockups**: Replace static screenshot PNGs with live HTML/Tailwind UI mockups. Bottom-bleeding phones use `.landing-phone-flush` (`rounded-t-[34px] rounded-b-none border-b-0`), share `<PhoneStatusBar />` (dark obsidian Dynamic Island `#05070a` with sapphire lens dot so it never inverts to white in dark mode), use `--phone-screen` / `--phone-card`, and pair `.landing-phone-stage` radial spotlights with crisp metallic rim highlights (`--landing-phone-frame`). Keep QR matrices on a crisp white `#FFFFFF` tile even in dark mode for instant contrast.
-- **Dark Mode Palette & Warm Amber Gold Accent**: Dark mode (`html[data-theme='dark']` initialized FOUC-free in `<head>` via `THEME_INIT_SCRIPT` and toggled via top-right `<ThemeToggle />` using `useSyncExternalStore`) anchors on true obsidian black (`--surface: #050608`, `--paper: #0c1016`, `--landing-navy: #092440`, `--phone-screen: #090d14`, `--phone-card: #121926`) paired with Attender Blue (`#1b8fd8`) and **Warm Amber Gold** (`--accent: #f5b83d`, `--accent-bright: #f8cd71`, `--headline-accent: #f5b83d` dark / `#d97706` light, `--accent-ink: #78530e` light). Light mode lightens `--landing-navy` to Cerulean Blue `#10639e` and gives `.landing-pill` warm cream gold framing (`#fef8ec` with `#f5b83d` dot). Keep `--primary` (`#0f76b0` / `#1b8fd8`) on roster count badges and primary buttons so `Present` green and `Late` amber warning chips stay visually distinct.
+- **Dark Mode Palette & Warm Amber Gold Accent**: Dark mode (`html[data-theme='dark']` initialized FOUC-free in `<head>` via `THEME_INIT_SCRIPT` and toggled via top-right `<ThemeToggle />` using `useSyncExternalStore`) anchors on rich slate-navy (`--paper: #0f172a` canvas, elevated `--surface: #172235` cards and headers, `--app-sidebar: #0b1322`, `--landing-navy: #0e2e52`, `--phone-screen: #111b2e`, `--phone-card: #1b2840`) paired with Attender Blue (`#1b8fd8`) and **Warm Amber Gold** (`--accent: #f5b83d`, `--accent-bright: #f8cd71`, `--headline-accent: #f5b83d` dark / `#d97706` light, `--accent-ink: #78530e` light). Light mode lightens `--landing-navy` to Cerulean Blue `#10639e` and gives `.landing-pill` warm cream gold framing (`#fef8ec` with `#f5b83d` dot). Keep `--primary` (`#0f76b0` / `#1b8fd8`) on roster count badges and primary buttons so `Present` green and `Late` amber warning chips stay visually distinct.
 - **Editorial Italic Accent Typography (`Playfair Display`)**: Load `Playfair_Display` (`600`/`700`, `italic`, `--font-serif`) alongside `Poppins` and `Inter` in `src/app/layout.tsx`. Highlighted headline keywords apply `.landing-accent-italic` (`--font-accent`, italic bold, `1.05em`) in Warm Amber Gold across both light (`#d97706`) and dark (`#f5b83d`) surfaces.
 - **Frosted Glassmorphic Surfaces (`Hero` & High-Blur `Header`)**: The sticky pill header (`.landing-nav-island`, heavy `backdrop-filter: blur(48px) saturate(180%)` over `rgba(255, 255, 255, 0.52)` light / `rgba(8, 16, 28, 0.54)` dark) and Hero right phone stage (`HeroPhonePreview` via `.landing-hero-glass` + `<GlassBackdrop />` rendering diffused `#4DB3E6`, `#0F76B0`, and `#F5B83D` ambient orbs behind a `blur(28px)` frosted layer — `rgba(226, 241, 252, 0.45)` light / `rgba(10, 32, 56, 0.52)` dark) share frosted specular rim borders (`--glass-border`). Tilt floating hero status chips (`±4deg`, `hover:rotate-0`) and animate only CSS `translate` in `@keyframes chip-float` so rotation is preserved.
 - **Tailwind CSS v4 Layer Ordering & Margin/Hover Integrity**: Wrap global element resets (`a { color: inherit }`, `h1`–`h4`, `p { margin: 0 }`, form controls) inside `@layer base` in `src/styles/base.css` and `src/styles/controls.css`, and wrap shared component rules (`.auth-*`, `.field*`, `.button*`) inside `@layer components` so Tailwind `@layer utilities` (`mt-*`, `mb-*`, `hover:text-*`) never get overridden by unlayered CSS rules. Header links transition to `hover:text-[var(--headline-accent)]`; footer links on dark blue cards transition to `hover:text-[var(--accent-bright)]` with `ArrowAngularTopRightStroke` sliding in on hover.

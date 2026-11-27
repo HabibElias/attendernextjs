@@ -8,7 +8,7 @@ import { ThemeToggle } from '@/components/ui/theme-toggle';
 
 export default function AuthLayout({ children }: { children: ReactNode }) {
   return (
-    <main className="min-h-dvh grid lg:grid-cols-12 bg-[var(--surface)]">
+    <main className="min-h-dvh grid lg:grid-cols-12 auth-main">
       <AuthShowcase />
       <div className="lg:col-span-6 xl:col-span-5 flex flex-col justify-between px-4 sm:px-8 lg:px-12 py-6 sm:py-10">
         <div className="lg:hidden relative isolate overflow-hidden landing-nav-shell rounded-full px-4 h-[58px] flex items-center justify-between gap-2 mb-8">

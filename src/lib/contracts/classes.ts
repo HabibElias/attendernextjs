@@ -29,3 +29,26 @@ export const updateClassInput = z.strictObject({
   icon: text(50),
   schedules: z.array(schedulePayload).min(1),
 });
+
+export const addSingleStudentInput = z.strictObject({
+  name: z.string().trim().min(2, 'Enter the student full name.').max(80),
+  email: z.string().trim().email('Enter a valid academic email address.'),
+  studentCode: z
+    .string()
+    .trim()
+    .max(24)
+    .optional()
+    .transform((v) => (v && v.length > 0 ? v.toUpperCase() : undefined)),
+  courseCodes: z
+    .array(z.string().trim().min(1))
+    .min(1, 'Select at least one course to enroll.'),
+});
+
+export const bulkStudentsInput = z.strictObject({
+  emails: z
+    .array(z.string().trim().email('One or more email addresses are invalid.'))
+    .min(1, 'Enter at least one student email.'),
+  courseCodes: z
+    .array(z.string().trim().min(1))
+    .min(1, 'Select at least one course to enroll.'),
+});

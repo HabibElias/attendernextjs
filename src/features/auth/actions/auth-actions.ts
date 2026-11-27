@@ -34,7 +34,9 @@ export async function loginAction(payload: LoginPayload) {
         role: isTeacher ? ('teacher' as const) : ('student' as const),
         profileComplete: true,
       },
-      redirectUrl: '/dashboard',
+      redirectUrl: isTeacher
+        ? '/dashboard?role=teacher'
+        : '/dashboard?role=student',
     };
   });
 }
@@ -63,7 +65,10 @@ export async function completeOnboardingAction(payload: OnboardingPayload) {
     return {
       userId: parsed.userId,
       role: parsed.role,
-      redirectUrl: '/dashboard',
+      redirectUrl:
+        parsed.role === 'teacher'
+          ? '/dashboard?role=teacher'
+          : '/dashboard?role=student',
     };
   });
 }

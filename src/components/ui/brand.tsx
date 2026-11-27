@@ -9,6 +9,7 @@ interface BrandProps {
   theme?: BrandTheme;
   className?: string;
   priority?: boolean;
+  href?: string;
 }
 
 const BRAND_SVGS: Record<
@@ -67,6 +68,7 @@ export function Brand({
   theme = 'color',
   className = '',
   priority = false,
+  href = '/',
 }: BrandProps) {
   const lightAsset = BRAND_SVGS[variant][theme];
   const darkAsset = BRAND_SVGS[variant].white;
@@ -75,9 +77,11 @@ export function Brand({
 
   return (
     <Link
-      href="/"
+      href={href}
       className={`brand ${layout} ${className}`.trim()}
-      aria-label="Attender Home"
+      aria-label={
+        href === '/dashboard' ? 'Attender Dashboard' : 'Attender Home'
+      }
     >
       <Image
         src={lightAsset.src}

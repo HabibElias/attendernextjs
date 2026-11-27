@@ -1,4 +1,10 @@
 @layer components {
+  .auth-main {
+    background: var(--surface);
+  }
+  html[data-theme='dark'] .auth-main {
+    background: var(--paper);
+  }
   .auth-container {
     min-height: 100dvh;
     display: flex;
@@ -16,9 +22,9 @@
     box-shadow: 0 24px 60px -18px rgba(14, 96, 152, 0.15);
   }
   html[data-theme='dark'] .auth-card {
-    background: var(--paper);
-    border-color: var(--line);
-    box-shadow: 0 24px 56px -16px rgba(0, 0, 0, 0.85);
+    background: var(--surface);
+    border-color: var(--line-strong);
+    box-shadow: 0 24px 56px -16px rgba(4, 10, 22, 0.55);
   }
   .auth-header {
     text-align: center;

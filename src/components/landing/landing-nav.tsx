@@ -74,14 +74,6 @@ function DesktopActions() {
       >
         Sign in
       </Link>
-      <a href="#contact" className="landing-btn-outline min-h-[40px] py-2">
-        <Lineicons
-          icon={Envelope1Stroke}
-          size={15}
-          className="text-[var(--headline-accent)]"
-        />
-        <span>Contact us</span>
-      </a>
       <ThemeToggle />
     </div>
   );

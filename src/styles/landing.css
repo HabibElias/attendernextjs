@@ -15,8 +15,8 @@
 }
 html[data-theme='dark'] .landing-nav-shell {
   box-shadow:
-    inset 1px 1px 0 rgba(255, 255, 255, 0.2),
-    0 18px 42px -12px rgba(0, 0, 0, 0.85);
+    inset 1px 1px 0 rgba(255, 255, 255, 0.18),
+    0 18px 42px -12px rgba(4, 10, 22, 0.55);
 }
 
 .landing-nav-island {
