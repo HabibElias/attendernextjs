@@ -107,5 +107,6 @@ export function useSessionCollections(classes: ClassroomItem[]) {
       setPastSessions((p) => patchPastSessionAttendee(p, sid, aid, s)),
     receipts,
     recordCheckIn,
+    hydrateSession: (next: LiveSessionState) => setSession(next),
   };
 }

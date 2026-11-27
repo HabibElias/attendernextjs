@@ -7,6 +7,7 @@ import { Lineicons } from '@lineiconshq/react-lineicons';
 import { ArrowRightStroke } from '@lineiconshq/free-icons';
 import { Input } from '@/components/ui/input';
 import { PasswordInput } from '@/components/ui/password-input';
+import { writeOnboardingSeed } from '@/lib/mock/onboarding-store';
 import { signupAction } from '../actions/auth-actions';
 
 interface IdentityProps {
@@ -148,7 +149,10 @@ export function SignupForm() {
     startTransition(async () => {
       const res = await signupAction({ fullName, email, password });
       if (res.error) setError(res.error.message);
-      else if (res.data?.redirectUrl) router.push(res.data.redirectUrl);
+      else if (res.data?.redirectUrl) {
+        writeOnboardingSeed({ fullName, email });
+        router.push(res.data.redirectUrl);
+      }
     });
   }
 

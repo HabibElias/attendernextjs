@@ -3,6 +3,10 @@
 import 'server-only';
 import { actionResult } from '@/server/actions/result';
 import { loginInput, signupInput } from '@/lib/contracts/auth';
+import type {
+  OnboardingGoal,
+  WorkflowPreference,
+} from '@/lib/contracts/profile';
 import { setupProfileInput } from '@/lib/contracts/profile';
 
 type LoginPayload = {
@@ -19,6 +23,12 @@ type SignupPayload = {
 type OnboardingPayload = {
   userId: string;
   role: 'teacher' | 'student';
+  goal?: OnboardingGoal;
+  preference?: WorkflowPreference;
+  department?: string;
+  courseName?: string;
+  courseCode?: string;
+  courseRoom?: string;
 };
 
 export async function loginAction(payload: LoginPayload) {
@@ -65,6 +75,12 @@ export async function completeOnboardingAction(payload: OnboardingPayload) {
     return {
       userId: parsed.userId,
       role: parsed.role,
+      goal: parsed.goal ?? null,
+      preference: parsed.preference ?? null,
+      department: parsed.department ?? null,
+      courseCode: parsed.courseCode ?? null,
+      courseName: parsed.courseName ?? null,
+      courseRoom: parsed.courseRoom ?? null,
       redirectUrl:
         parsed.role === 'teacher'
           ? '/dashboard?role=teacher'

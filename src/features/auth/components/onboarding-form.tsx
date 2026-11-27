@@ -1,137 +1,128 @@
 'use client';
 
-import { useState, useTransition } from 'react';
-import { useRouter } from 'next/navigation';
-import { Lineicons } from '@lineiconshq/react-lineicons';
-import type { LineiconsProps } from '@lineiconshq/react-lineicons';
+import { OnboardingIllustration } from './onboarding-illustration';
+import { OnboardingProgress } from './onboarding-progress';
+import { OnboardingStepPayoff } from './onboarding-step-payoff';
+import { OnboardingStepPersonalize } from './onboarding-step-personalize';
+import { OnboardingStepSetup } from './onboarding-step-setup';
+import { OnboardingStepWelcome } from './onboarding-step-welcome';
 import {
-  ArrowRightStroke,
-  Book1Stroke,
-  CheckStroke,
-  GraduationCap1Stroke,
-} from '@lineiconshq/free-icons';
-import { completeOnboardingAction } from '../actions/auth-actions';
+  defaultSetupForRole,
+  useOnboardingWizard,
+} from './onboarding-wizard-state';
 
-interface CardProps {
-  value: 'teacher' | 'student';
-  selected: boolean;
-  onSelect: (v: 'teacher' | 'student') => void;
-  title: string;
-  description: string;
-  icon: LineiconsProps['icon'];
+type WizardHandle = ReturnType<typeof useOnboardingWizard>;
+
+function PersonalizeOrSetupStep({ wizard }: { wizard: WizardHandle }) {
+  const { subStep, role, goal, preference, setup } = wizard;
+  if (wizard.step === 2) {
+    return (
+      <OnboardingStepPersonalize
+        subStep={subStep}
+        role={role}
+        goal={goal}
+        preference={preference}
+        onSelectRole={wizard.handleSelectRole}
+        onSelectGoal={(g) => {
+          wizard.setGoal(g);
+          wizard.setSubStep('preference');
+        }}
+        onSelectPreference={(p) => {
+          wizard.setPreference(p);
+          wizard.goToStep(3);
+        }}
+        onBack={wizard.handleBackFromPersonalize}
+        onSkip={() => {
+          if (subStep === 'goal') wizard.setSubStep('preference');
+          else wizard.goToStep(3);
+        }}
+      />
+    );
+  }
+  return (
+    <OnboardingStepSetup
+      role={role ?? 'teacher'}
+      values={setup}
+      onChange={(patch) => wizard.setSetup((prev) => ({ ...prev, ...patch }))}
+      onNext={() => wizard.goToStep(4)}
+      onSkip={() => {
+        wizard.setSetup(defaultSetupForRole(role ?? 'teacher'));
+        wizard.goToStep(4);
+      }}
+      onBack={() => {
+        wizard.setSubStep('preference');
+        wizard.setStep(2);
+      }}
+    />
+  );
 }
 
-function RoleCard({
-  value,
-  selected,
-  onSelect,
-  title,
-  description,
-  icon,
-}: CardProps) {
-  return (
-    <label
-      className={`role-card ${selected ? 'selected' : ''}`}
-      onClick={() => onSelect(value)}
-    >
-      <input
-        type="radio"
-        name="role"
-        value={value}
-        checked={selected}
-        onChange={() => onSelect(value)}
-        className="sr-only"
+function ActiveStepView({ wizard }: { wizard: WizardHandle }) {
+  if (wizard.step === 1) {
+    return (
+      <OnboardingStepWelcome
+        firstName={wizard.firstName}
+        onStart={() => {
+          wizard.setSubStep('role');
+          wizard.goToStep(2);
+        }}
+        onSkipIntro={() => {
+          wizard.setSubStep('role');
+          wizard.goToStep(2);
+        }}
       />
-      <div
-        aria-hidden="true"
-        className={`pointer-events-none absolute -right-4 -bottom-4 -rotate-45 text-[var(--primary)] transition-opacity ${
-          selected ? 'opacity-[0.16]' : 'opacity-[0.09]'
-        }`}
-      >
-        <Lineicons icon={icon} size={92} />
-      </div>
-
-      <div className="relative z-10 flex-1 pr-2">
-        <span className="font-heading font-semibold text-[var(--ink)] text-[16px] block mb-1.5">
-          {title}
-        </span>
-        <p className="text-[13px] text-[var(--muted)] leading-[1.6]">
-          {description}
-        </p>
-      </div>
-
-      <span
-        className={`relative z-10 w-6 h-6 rounded-full border flex items-center justify-center shrink-0 mt-0.5 transition-colors ${
-          selected
-            ? 'bg-[var(--primary)] border-[var(--primary)] text-white'
-            : 'border-[var(--line-strong)] bg-[var(--surface)] text-transparent'
-        }`}
-      >
-        <Lineicons icon={CheckStroke} size={12} strokeWidth={2.4} />
-      </span>
-    </label>
+    );
+  }
+  if (wizard.step === 2 || wizard.step === 3) {
+    return <PersonalizeOrSetupStep wizard={wizard} />;
+  }
+  return (
+    <OnboardingStepPayoff
+      role={wizard.role ?? 'teacher'}
+      goal={wizard.goal}
+      preference={wizard.preference}
+      setup={wizard.setup}
+      isPending={wizard.isPending}
+      onBack={() => wizard.setStep(3)}
+      onComplete={wizard.handleComplete}
+    />
   );
 }
 
 export function OnboardingForm() {
-  const router = useRouter();
-  const [isPending, startTransition] = useTransition();
-  const [role, setRole] = useState<'teacher' | 'student'>('teacher');
-  const [error, setError] = useState<string | null>(null);
-
-  function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setError(null);
-    startTransition(async () => {
-      const res = await completeOnboardingAction({
-        userId: '22222222-2222-4222-8222-222222222222',
-        role,
-      });
-      if (res.error) setError(res.error.message);
-      else if (res.data?.redirectUrl) router.push(res.data.redirectUrl);
-    });
-  }
+  const wizard = useOnboardingWizard();
+  const subProgress =
+    wizard.subStep === 'role' ? 8 : wizard.subStep === 'goal' ? 16 : 25;
 
   return (
-    <form onSubmit={handleSubmit} noValidate>
-      {error && (
+    <section
+      aria-label="Attender Onboarding"
+      className="onboarding-stage p-5 sm:p-8 lg:p-10"
+    >
+      <OnboardingProgress
+        currentStep={wizard.step}
+        subProgress={subProgress}
+        maxVisited={wizard.maxVisited}
+        onJumpStep={(target) => {
+          if (target === 2) wizard.setSubStep('role');
+          wizard.setStep(target);
+        }}
+      />
+
+      {wizard.error && (
         <div className="alert-error" role="alert">
-          {error}
+          {wizard.error}
         </div>
       )}
-      <div className="flex flex-col gap-4 mb-6">
-        <RoleCard
-          value="teacher"
-          selected={role === 'teacher'}
-          onSelect={setRole}
-          title="Instructor / Faculty"
-          icon={Book1Stroke}
-          description="Schedule classes, launch dynamic QR sessions, and export compliance attendance logs."
-        />
-        <RoleCard
-          value="student"
-          selected={role === 'student'}
-          onSelect={setRole}
-          title="Student / Learner"
-          icon={GraduationCap1Stroke}
-          description="Scan classroom QR codes in under 3 seconds, input fallback tokens, and track course records."
-        />
+
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-center">
+        <div className="lg:col-span-5">
+          <OnboardingIllustration step={wizard.step} />
+        </div>
+        <div className="lg:col-span-7 min-w-0">
+          <ActiveStepView wizard={wizard} />
+        </div>
       </div>
-      <p className="text-xs text-[var(--muted)] text-center mb-6">
-        Institutional role assignment is permanent and cannot be changed later.
-      </p>
-      <button
-        type="submit"
-        disabled={isPending}
-        className="landing-btn-solid w-full"
-      >
-        <span>
-          {isPending
-            ? 'Finalizing Profile...'
-            : `Confirm as ${role === 'teacher' ? 'Instructor' : 'Student'}`}
-        </span>
-        <Lineicons icon={ArrowRightStroke} size={16} />
-      </button>
-    </form>
+    </section>
   );
 }
