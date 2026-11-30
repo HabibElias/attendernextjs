@@ -49,7 +49,7 @@ function RequestsContent({
   undoItem: { id: string; studentName: string } | null;
   handlers: {
     onReview: (id: string, decision: 'approved' | 'rejected') => void;
-    onUndo: () => void;
+    onUndo?: () => void;
     onDismiss: () => void;
   };
 }) {
@@ -90,15 +90,7 @@ export function RequestsView() {
     reviewRequest,
     submitExcuseRequest,
   } = useAppPreview();
-  const [undoItem, setUndoItem] = useState<{
-    id: string;
-    studentName: string;
-  } | null>(null);
-
-  const visibleRequests =
-    role === 'student'
-      ? requests.filter((r) => r.studentCode === 'STU-1042')
-      : requests;
+  const [noticeName, setNoticeName] = useState<string | null>(null);
 
   return (
     <div className="flex-1 flex flex-col gap-6">
@@ -122,20 +114,18 @@ export function RequestsView() {
         emptyBody="Student medical and academic excuse notices will appear here once submitted."
       >
         <RequestsContent
-          visibleRequests={visibleRequests}
+          visibleRequests={requests}
           role={role}
-          undoItem={undoItem}
+          undoItem={
+            noticeName ? { id: 'updated', studentName: noticeName } : null
+          }
           handlers={{
-            onReview: (id, decision) => {
+            onReview: async (id, decision) => {
               const target = requests.find((r) => r.id === id);
-              reviewRequest(id, decision);
-              if (target) setUndoItem({ id, studentName: target.studentName });
+              await reviewRequest(id, decision);
+              if (target) setNoticeName(target.studentName);
             },
-            onUndo: () => {
-              if (undoItem) reviewRequest(undoItem.id, 'pending');
-              setUndoItem(null);
-            },
-            onDismiss: () => setUndoItem(null),
+            onDismiss: () => setNoticeName(null),
           }}
         />
       </FiveStateFrame>

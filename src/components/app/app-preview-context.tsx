@@ -1,140 +1,166 @@
 'use client';
 
-import {
-  createContext,
-  useContext,
-  useEffect,
-  useState,
-  useSyncExternalStore,
-  type ReactNode,
-} from 'react';
-import { useSearchParams } from 'next/navigation';
+import { createContext, useContext, useState, type ReactNode } from 'react';
 import type {
   AppRole,
   AttendanceChannel,
   AttendanceStatus,
+  AttendanceTrendPoint,
+  CalendarEventItem,
   CheckInReceipt,
   ClassroomItem,
+  EnrollStudentPayload,
+  ExcuseRequestItem,
+  JoinRequestItem,
   LiveSessionState,
+  PastSessionRecord,
   RosterAttendee,
   StartSessionConfig,
-  ViewState,
-} from '@/lib/mock/app-data';
-import {
-  parseAppRole,
-  readMockRole,
-  subscribeMockRole,
-  writeMockRole,
-  type UserProfileState,
-} from '@/lib/mock/role-store';
-import type { PastSessionRecord } from '@/lib/mock/session-history';
-import type {
-  CalendarEventItem,
-  ExcuseRequestItem,
-  ExcuseStatus,
   StudentDirectoryItem,
-} from '@/lib/mock/analytics-data';
-import { INITIAL_CALENDAR_EVENTS } from '@/lib/mock/workflow-data';
-import type { EnrollStudentPayload } from '@/lib/mock/directory-helpers';
-import { mergeSeedSession } from '@/lib/mock/onboarding-store';
+  ViewState,
+  WorkspaceBootstrap,
+} from '@/lib/types/attender';
 import {
-  useDirectoryState,
-  useHydratedWorkspace,
-  useRequestsState,
+  usePreviewCollections,
+  type CreateClassInputPayload,
   type NewRequestInput,
+  type UpdateClassInputPayload,
+  type WorkspaceMutationOutcome,
 } from './preview-collections';
 import { useSessionCollections } from './use-session-collections';
+import type { WorkspaceProfileView } from './workspace-mappers';
 
-export type { NewRequestInput };
+export type {
+  NewRequestInput,
+  CreateClassInputPayload,
+  UpdateClassInputPayload,
+};
 
-interface PreviewContextValue {
+interface AppPreviewContextValue {
   role: AppRole;
-  profile: UserProfileState;
-  updateProfile: (patch: Partial<UserProfileState>) => void;
+  profile: WorkspaceProfileView;
+  updateProfile: (
+    patch: Partial<WorkspaceProfileView>,
+  ) => Promise<WorkspaceMutationOutcome>;
   sidebarCollapsed: boolean;
   toggleSidebar: () => void;
   viewState: ViewState;
   setViewState: (state: ViewState) => void;
+  actionError: string | null;
+  clearActionError: () => void;
   classes: ClassroomItem[];
-  addClass: (item: ClassroomItem) => void;
+  addClass: (
+    item: CreateClassInputPayload,
+  ) => Promise<WorkspaceMutationOutcome<ClassroomItem>>;
+  updateClass: (
+    item: UpdateClassInputPayload,
+  ) => Promise<WorkspaceMutationOutcome<ClassroomItem>>;
+  joinClass: (
+    courseCode: string,
+  ) => Promise<WorkspaceMutationOutcome<ClassroomItem>>;
+  requestJoinClass: (
+    classId: number,
+    note?: string,
+  ) => Promise<WorkspaceMutationOutcome<JoinRequestItem>>;
+  reviewJoinRequest: (
+    requestId: string,
+    decision: 'approved' | 'rejected',
+  ) => Promise<WorkspaceMutationOutcome<JoinRequestItem>>;
+  joinRequests: JoinRequestItem[];
   session: LiveSessionState;
   pastSessions: PastSessionRecord[];
-  startSession: (input: number | StartSessionConfig) => LiveSessionState;
-  closeSession: () => void;
-  rotateCode: () => void;
+  startSession: (
+    input: number | StartSessionConfig,
+  ) => Promise<LiveSessionState | null>;
+  closeSession: () => Promise<void>;
+  rotateCode: () => Promise<void>;
   roster: RosterAttendee[];
-  updateAttendeeStatus: (id: string, status: AttendanceStatus) => void;
+  overrideStatus: (
+    id: string,
+    status: AttendanceStatus,
+    sessionId?: number,
+  ) => Promise<void>;
+  updateAttendeeStatus: (id: string, status: AttendanceStatus) => Promise<void>;
   updatePastAttendeeStatus: (
     sessionId: number,
-    attendeeId: string,
+    id: string,
     status: AttendanceStatus,
-  ) => void;
+  ) => Promise<void>;
   receipts: CheckInReceipt[];
   recordCheckIn: (
     code: string,
     channel?: AttendanceChannel,
     distanceMeters?: number,
-  ) => { ok: boolean; message: string };
+  ) => Promise<{ ok: boolean; message: string; receipt?: CheckInReceipt }>;
   directory: StudentDirectoryItem[];
-  enrollStudents: (entries: EnrollStudentPayload[]) => {
+  enrollStudents: (entries: EnrollStudentPayload[]) => Promise<{
     addedCount: number;
     updatedCount: number;
-  };
+    missingEmails?: string[];
+    error?: string;
+  }>;
   requests: ExcuseRequestItem[];
-  reviewRequest: (id: string, status: ExcuseStatus) => void;
-  submitExcuseRequest: (input: NewRequestInput) => void;
+  reviewRequest: (id: string, status: 'approved' | 'rejected') => Promise<void>;
+  submitExcuseRequest: (
+    input: NewRequestInput,
+  ) => Promise<WorkspaceMutationOutcome<ExcuseRequestItem>>;
   calendarEvents: CalendarEventItem[];
+  weeklyTrend: AttendanceTrendPoint[];
 }
 
-const AppPreviewContext = createContext<PreviewContextValue | null>(null);
+const AppPreviewContext = createContext<AppPreviewContextValue | null>(null);
 
-export function AppPreviewProvider({ children }: { children: ReactNode }) {
-  const urlRole = useSearchParams().get('role');
-  const parsedUrlRole = parseAppRole(urlRole);
-
-  useEffect(() => {
-    if (parsedUrlRole) writeMockRole(parsedUrlRole);
-  }, [parsedUrlRole]);
-
-  const role = useSyncExternalStore(
-    subscribeMockRole,
-    () => readMockRole(urlRole),
-    () => parsedUrlRole ?? 'teacher',
-  );
+export function AppPreviewProvider({
+  initialData,
+  children,
+}: {
+  initialData: WorkspaceBootstrap;
+  children: ReactNode;
+}) {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [viewState, setViewState] = useState<ViewState>('success');
-  const workspace = useHydratedWorkspace(role);
-  const { directory, enrollStudents } = useDirectoryState(
-    workspace.classes,
-    workspace.setClasses,
-  );
-  const reqState = useRequestsState(workspace.classes);
-  const sessionStore = useSessionCollections(workspace.classes);
-  const session = mergeSeedSession(
-    sessionStore.session,
-    workspace.classes,
-    workspace.seed,
-  );
+  const [actionError, setActionError] = useState<string | null>(null);
+
+  const collections = usePreviewCollections(initialData, setActionError);
+  const sessions = useSessionCollections(initialData, setActionError);
 
   return (
     <AppPreviewContext.Provider
       value={{
-        role,
-        profile: workspace.profile,
-        updateProfile: workspace.updateProfile,
+        role: initialData.role,
+        profile: collections.profile,
+        updateProfile: collections.updateProfile,
         sidebarCollapsed,
-        toggleSidebar: () => setSidebarCollapsed((prev) => !prev),
+        toggleSidebar: () => setSidebarCollapsed((c) => !c),
         viewState,
         setViewState,
-        classes: workspace.classes,
-        addClass: (item: ClassroomItem) =>
-          workspace.setClasses((prev) => [item, ...prev]),
-        directory,
-        enrollStudents,
-        calendarEvents: INITIAL_CALENDAR_EVENTS,
-        ...reqState,
-        ...sessionStore,
-        session,
+        actionError,
+        clearActionError: () => setActionError(null),
+        classes: collections.classes,
+        addClass: collections.addClass,
+        updateClass: collections.updateClass,
+        joinClass: collections.joinClass,
+        requestJoinClass: collections.requestJoinClass,
+        reviewJoinRequest: collections.reviewJoinRequest,
+        joinRequests: collections.joinRequests,
+        session: sessions.session,
+        pastSessions: sessions.pastSessions,
+        startSession: sessions.startSession,
+        closeSession: sessions.closeSession,
+        rotateCode: sessions.rotateCode,
+        roster: sessions.roster,
+        overrideStatus: sessions.overrideStatus,
+        updateAttendeeStatus: sessions.updateAttendeeStatus,
+        updatePastAttendeeStatus: sessions.updatePastAttendeeStatus,
+        receipts: sessions.receipts,
+        recordCheckIn: sessions.recordCheckIn,
+        directory: collections.directory,
+        enrollStudents: collections.enrollStudents,
+        requests: collections.requests,
+        reviewRequest: collections.reviewRequest,
+        submitExcuseRequest: collections.submitExcuseRequest,
+        calendarEvents: collections.calendarEvents,
+        weeklyTrend: collections.weeklyTrend,
       }}
     >
       {children}

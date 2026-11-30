@@ -1,7 +1,10 @@
-import type { FormEvent } from 'react';
+'use client';
+
 import Image from 'next/image';
 import { Lineicons } from '@lineiconshq/react-lineicons';
 import { CloudUploadStroke } from '@lineiconshq/free-icons';
+import { toast } from 'sonner';
+import { FormFieldError } from '@/components/ui/field-error';
 import { Input } from '@/components/ui/input';
 
 export interface ProfileDraft {
@@ -14,11 +17,10 @@ export interface ProfileDraft {
 function readPortraitFile(
   file: File | undefined,
   onPhoto: (next: string) => void,
-  onError: (msg: string) => void,
 ) {
   if (!file) return;
   if (file.size > 2 * 1024 * 1024) {
-    onError('Please choose a portrait image smaller than 2 MB.');
+    toast.error('Please choose a portrait image smaller than 2 MB.');
     return;
   }
   const reader = new FileReader();
@@ -28,18 +30,16 @@ function readPortraitFile(
   reader.readAsDataURL(file);
 }
 
-function ProfilePhotoControl({
+export function ProfilePhotoControl({
   name,
   photo,
   defaultPhoto,
   onPhoto,
-  onError,
 }: {
   name: string;
   photo: string;
   defaultPhoto: string;
   onPhoto: (next: string) => void;
-  onError: (msg: string) => void;
 }) {
   return (
     <div className="rounded-xl border border-[var(--line)] bg-[var(--paper)] p-4 flex flex-wrap items-center justify-between gap-3">
@@ -70,9 +70,7 @@ function ProfilePhotoControl({
             type="file"
             accept="image/png,image/jpeg,image/webp"
             className="sr-only"
-            onChange={(e) =>
-              readPortraitFile(e.target.files?.[0], onPhoto, onError)
-            }
+            onChange={(e) => readPortraitFile(e.target.files?.[0], onPhoto)}
           />
         </label>
         {photo !== defaultPhoto ? (
@@ -89,35 +87,33 @@ function ProfilePhotoControl({
   );
 }
 
-function ProfileEditFields({
-  draft,
-  code,
-  isTeacher,
-  onPatch,
-}: {
+export function ProfileEditFields(props: {
   draft: ProfileDraft;
   code: string;
   isTeacher: boolean;
-  onPatch: (patch: Partial<ProfileDraft>) => void;
+  errors: Record<string, unknown[]>;
+  submitted: boolean;
+  onPatch: <K extends keyof ProfileDraft>(k: K, v: ProfileDraft[K]) => void;
 }) {
+  const { draft, code, isTeacher, errors, submitted, onPatch } = props;
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
       <label className="block space-y-1.5">
         <span className="field-label">Full Name</span>
         <Input
           value={draft.name}
-          onChange={(e) => onPatch({ name: e.target.value })}
-          required
+          onChange={(e) => onPatch('name', e.target.value)}
         />
+        <FormFieldError errors={errors.fullName ?? []} submitted={submitted} />
       </label>
       <label className="block space-y-1.5">
         <span className="field-label">Academic Email</span>
         <Input
           type="email"
           value={draft.email}
-          onChange={(e) => onPatch({ email: e.target.value })}
-          required
+          onChange={(e) => onPatch('email', e.target.value)}
         />
+        <FormFieldError errors={errors.email ?? []} submitted={submitted} />
       </label>
       <label className="block space-y-1.5">
         <span className="field-label">
@@ -125,8 +121,11 @@ function ProfileEditFields({
         </span>
         <Input
           value={draft.department}
-          onChange={(e) => onPatch({ department: e.target.value })}
-          required
+          onChange={(e) => onPatch('department', e.target.value)}
+        />
+        <FormFieldError
+          errors={errors.department ?? []}
+          submitted={submitted}
         />
       </label>
       <label className="block space-y-1.5">
@@ -137,7 +136,13 @@ function ProfileEditFields({
   );
 }
 
-function ProfileFormActions({ onCancel }: { onCancel: () => void }) {
+export function ProfileFormActions({
+  submitting,
+  onCancel,
+}: {
+  submitting: boolean;
+  onCancel: () => void;
+}) {
   return (
     <div className="flex flex-wrap justify-end gap-2.5 pt-2">
       <button
@@ -149,62 +154,54 @@ function ProfileFormActions({ onCancel }: { onCancel: () => void }) {
       </button>
       <button
         type="submit"
+        disabled={submitting}
         className="button button-primary min-h-[44px] px-4 py-2 text-[13px]"
       >
-        Save Changes
+        {submitting ? 'Saving…' : 'Save Changes'}
       </button>
     </div>
   );
 }
 
-export function ProfileEditForm({
-  draft,
-  code,
-  isTeacher,
-  defaultPhoto,
-  error,
-  onPatch,
-  onError,
-  onCancel,
-  onSubmit,
-}: {
-  draft: ProfileDraft;
+export function ProfileFormInner(props: {
+  role: 'teacher' | 'student';
   code: string;
-  isTeacher: boolean;
+  draft: ProfileDraft;
+  errors: Record<string, unknown[]>;
+  submitted: boolean;
+  submitting: boolean;
   defaultPhoto: string;
-  error: string | null;
-  onPatch: (patch: Partial<ProfileDraft>) => void;
-  onError: (msg: string) => void;
+  onPatch: (k: keyof ProfileDraft, v: string) => void;
   onCancel: () => void;
-  onSubmit: (e: FormEvent) => void;
 }) {
+  const {
+    role,
+    code,
+    draft,
+    errors,
+    submitted,
+    submitting,
+    defaultPhoto,
+    onPatch,
+    onCancel,
+  } = props;
   return (
-    <form onSubmit={onSubmit} className="space-y-4">
-      {error ? (
-        <p
-          role="alert"
-          className="rounded-xl bg-[var(--danger-subtle)] text-[var(--danger-ink)] px-3.5 py-2.5 text-[13px] font-medium"
-        >
-          {error}
-        </p>
-      ) : null}
-
+    <>
       <ProfilePhotoControl
         name={draft.name}
         photo={draft.photo}
         defaultPhoto={defaultPhoto}
-        onPhoto={(photo) => onPatch({ photo })}
-        onError={onError}
+        onPhoto={(p) => onPatch('photo', p)}
       />
-
       <ProfileEditFields
         draft={draft}
         code={code}
-        isTeacher={isTeacher}
+        isTeacher={role === 'teacher'}
+        errors={errors}
+        submitted={submitted}
         onPatch={onPatch}
       />
-
-      <ProfileFormActions onCancel={onCancel} />
-    </form>
+      <ProfileFormActions submitting={submitting} onCancel={onCancel} />
+    </>
   );
 }

@@ -14,10 +14,10 @@ export const serverEnvSchema = z.object({
     .enum(['development', 'test', 'production'])
     .default('development'),
   NEXT_PUBLIC_APP_URL: url.default('http://localhost:3000'),
-  GO_API_URL: url.default('http://localhost:8080/api'),
+  GO_API_URL: url.default('http://localhost:8080/api/v1'),
   SESSION_SECRET: secret,
   DATABASE_URL: optional(z.string()),
-  DEMO_MODE: z.enum(['true', 'false']).default('true'),
+  DEMO_MODE: z.enum(['true', 'false']).default('false'),
 });
 
 export function parseServerEnv(input: Record<string, unknown>) {

@@ -1,6 +1,7 @@
 import 'server-only';
 import { randomUUID } from 'node:crypto';
 import { ZodError } from 'zod';
+import { BackendActionError } from '../dal/errors';
 import { logBackendFailure } from '../observability';
 
 const statuses: Record<string, number> = {
@@ -31,6 +32,19 @@ export function safeFailure(error: unknown, requestId = randomUUID()) {
               message: 'Check this field.',
             })),
           },
+        },
+        meta: { requestId },
+      },
+    };
+  }
+
+  if (error instanceof BackendActionError) {
+    return {
+      status: statuses[error.code] ?? 500,
+      body: {
+        error: {
+          code: error.code,
+          message: error.publicMessage || messageFor(error.code),
         },
         meta: { requestId },
       },

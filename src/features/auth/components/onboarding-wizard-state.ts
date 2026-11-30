@@ -1,150 +1,124 @@
 'use client';
 
-import { useState, useSyncExternalStore, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
-import type {
-  OnboardingGoal,
-  WorkflowPreference,
-} from '@/lib/contracts/profile';
-import type { AppRole } from '@/lib/mock/app-data';
-import {
-  STUDENT_STARTER_PRESETS,
-  TEACHER_STARTER_PRESETS,
-} from '@/lib/mock/onboarding-options';
-import {
-  readOnboardingSeed,
-  subscribeOnboardingSeed,
-  writeOnboardingSeed,
-} from '@/lib/mock/onboarding-store';
-import { writeMockRole } from '@/lib/mock/role-store';
+import { useState, useTransition } from 'react';
+import { toast } from 'sonner';
+import type { CreateClassInputPayload } from '@/components/app/use-class-mutations';
+import { clearOnboardingSeed } from '@/lib/mock/onboarding-store';
+import type { AppRole } from '@/lib/types/attender';
 import { completeOnboardingAction } from '../actions/auth-actions';
-import type { PersonalizeSubStep } from './onboarding-step-personalize';
-import type { QuickSetupValues } from './onboarding-step-setup';
 
-export function defaultSetupForRole(role: AppRole): QuickSetupValues {
-  const preset =
-    role === 'teacher'
-      ? TEACHER_STARTER_PRESETS[0]
-      : STUDENT_STARTER_PRESETS[0];
-  return {
-    department: preset.department,
-    courseName: preset.name,
-    courseCode: preset.code,
-    courseRoom: preset.room,
-  };
-}
+export type OnboardingStep = 1 | 2 | 3 | 4;
 
-function readDraftFirstName() {
-  const fullName = readOnboardingSeed()?.fullName?.trim();
-  return fullName ? fullName.split(/\s+/)[0] : '';
-}
-
-async function submitAndPersistOnboarding(input: {
+interface FinishPayload {
+  userId?: string;
   role: AppRole;
-  goal?: OnboardingGoal;
-  preference?: WorkflowPreference;
-  setup: QuickSetupValues;
-}) {
-  const payload = {
-    role: input.role,
-    goal: input.goal,
-    preference: input.preference,
-    department: input.setup.department,
-    courseName: input.setup.courseName,
-    courseCode: input.setup.courseCode,
-    courseRoom: input.setup.courseRoom,
-  };
+  department: string;
+  draftCourse: CreateClassInputPayload | null;
+  requestedClassIds: number[];
+}
+
+async function submitOnboarding(input: FinishPayload) {
   const res = await completeOnboardingAction({
-    userId: '22222222-2222-4222-8222-222222222222',
-    ...payload,
+    userId: input.userId,
+    role: input.role,
+    department: input.department.trim() || undefined,
+    course:
+      input.role === 'teacher' && input.draftCourse
+        ? {
+            code: input.draftCourse.code,
+            name: input.draftCourse.name,
+            room: input.draftCourse.room,
+            instructorName: input.draftCourse.instructorName,
+            schedules: input.draftCourse.schedules,
+            initialStudent: input.draftCourse.initialStudent,
+            bulkEmails: input.draftCourse.bulkEmails,
+          }
+        : undefined,
+    requestedClassIds:
+      input.role === 'student' && input.requestedClassIds.length > 0
+        ? input.requestedClassIds
+        : undefined,
   });
   if (res.error) return { error: res.error.message, redirectUrl: null };
-  writeMockRole(input.role);
-  writeOnboardingSeed({ ...payload, completedAt: new Date().toISOString() });
-  return { error: null, redirectUrl: res.data?.redirectUrl ?? null };
+  clearOnboardingSeed();
+  return { error: null, redirectUrl: res.data?.redirectUrl ?? '/dashboard' };
 }
 
-function useWizardNavigation() {
-  const [step, setStep] = useState<1 | 2 | 3 | 4>(1);
-  const [subStep, setSubStep] = useState<PersonalizeSubStep>('role');
-  const [maxVisited, setMaxVisited] = useState<1 | 2 | 3 | 4>(1);
+function useWizardSubmission(userId?: string) {
+  const router = useRouter();
+  const [error, setError] = useState<string | null>(null);
+  const [isPending, startTransition] = useTransition();
 
-  const goToStep = (next: 1 | 2 | 3 | 4) => {
-    setStep(next);
+  function runComplete(input: Omit<FinishPayload, 'userId'>) {
+    setError(null);
+    startTransition(async () => {
+      const out = await submitOnboarding({ userId, ...input });
+      if (out.error) {
+        setError(out.error);
+        toast.error(out.error);
+      } else if (out.redirectUrl) {
+        toast.success('Workspace ready!');
+        router.push(out.redirectUrl);
+      }
+    });
+  }
+
+  return { error, isPending, runComplete };
+}
+
+export function useOnboardingWizard(
+  initialFirstName = '',
+  initialFullName = '',
+  userId?: string,
+) {
+  const [step, setStepState] = useState<OnboardingStep>(1);
+  const [maxVisited, setMaxVisited] = useState<OnboardingStep>(1);
+  const [role, setRole] = useState<AppRole | null>(null);
+  const [department, setDepartment] = useState('Computer Science');
+  const [draftCourse, setDraftCourse] =
+    useState<CreateClassInputPayload | null>(null);
+  const [requestedClassIds, setRequestedClassIds] = useState<number[]>([]);
+  const submission = useWizardSubmission(userId);
+
+  const setStep = (next: OnboardingStep) => {
+    setStepState(next);
     setMaxVisited((prev) => (next > prev ? next : prev));
-  };
-
-  const handleBackFromPersonalize = () => {
-    if (subStep === 'preference') setSubStep('goal');
-    else if (subStep === 'goal') setSubStep('role');
-    else setStep(1);
   };
 
   return {
     step,
-    subStep,
     maxVisited,
-    goToStep,
-    setStep,
-    setSubStep,
-    handleBackFromPersonalize,
-  };
-}
-
-export function useOnboardingWizard() {
-  const router = useRouter();
-  const [isPending, startTransition] = useTransition();
-  const firstName = useSyncExternalStore(
-    subscribeOnboardingSeed,
-    readDraftFirstName,
-    () => '',
-  );
-  const nav = useWizardNavigation();
-  const [role, setRole] = useState<AppRole | null>(null);
-  const [goal, setGoal] = useState<OnboardingGoal | undefined>();
-  const [preference, setPreference] = useState<
-    WorkflowPreference | undefined
-  >();
-  const [setup, setSetup] = useState<QuickSetupValues>(() =>
-    defaultSetupForRole('teacher'),
-  );
-  const [error, setError] = useState<string | null>(null);
-
-  const handleSelectRole = (picked: AppRole) => {
-    setRole(picked);
-    setGoal(undefined);
-    setPreference(undefined);
-    setSetup(defaultSetupForRole(picked));
-    nav.setSubStep('goal');
-  };
-
-  const handleComplete = () => {
-    setError(null);
-    startTransition(async () => {
-      const outcome = await submitAndPersistOnboarding({
-        role: role ?? 'teacher',
-        goal,
-        preference,
-        setup,
-      });
-      if (outcome.error) setError(outcome.error);
-      else if (outcome.redirectUrl) router.push(outcome.redirectUrl);
-    });
-  };
-
-  return {
-    firstName,
-    ...nav,
     role,
-    goal,
-    preference,
-    setup,
-    error,
-    isPending,
-    setGoal,
-    setPreference,
-    setSetup,
-    handleSelectRole,
-    handleComplete,
+    department,
+    draftCourse,
+    requestedClassIds,
+    firstName: initialFirstName,
+    fullName: initialFullName,
+    error: submission.error,
+    isPending: submission.isPending,
+    setStep,
+    selectRole: (picked: AppRole) => {
+      setRole(picked);
+      setDepartment(
+        picked === 'teacher' ? 'Computer Science' : 'B.Sc. Computer Science',
+      );
+      setStep(2);
+    },
+    setDepartment,
+    setDraftCourse,
+    toggleRequestedClass: (id: number) =>
+      setRequestedClassIds((prev) =>
+        prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id],
+      ),
+    clearRequestedClasses: () => setRequestedClassIds([]),
+    handleComplete: () =>
+      role &&
+      submission.runComplete({
+        role,
+        department,
+        draftCourse,
+        requestedClassIds,
+      }),
   };
 }

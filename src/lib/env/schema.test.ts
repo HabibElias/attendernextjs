@@ -5,7 +5,8 @@ it('defaults to development environment with local URLs', () => {
   const env = parseServerEnv({});
   expect(env.NODE_ENV).toBe('development');
   expect(env.NEXT_PUBLIC_APP_URL).toBe('http://localhost:3000');
-  expect(env.GO_API_URL).toBe('http://localhost:8080/api');
+  expect(env.GO_API_URL).toBe('http://localhost:8080/api/v1');
+  expect(env.DEMO_MODE).toBe('false');
 });
 
 it('parses valid custom environment values', () => {

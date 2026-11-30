@@ -9,6 +9,8 @@ export const attendanceCode = z
 
 export const submitAttendanceInput = z.strictObject({
   code: attendanceCode,
+  channel: z.enum(['qr', 'code', 'override']).optional(),
+  distanceMeters: z.coerce.number().min(0).max(5000).optional(),
 });
 
 export const attendeeRecord = z.object({

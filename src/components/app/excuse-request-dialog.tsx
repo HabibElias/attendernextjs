@@ -1,23 +1,20 @@
 'use client';
 
-import { useState, type FormEvent } from 'react';
+import { useForm } from '@tanstack/react-form';
+import { useState } from 'react';
 import { Dialog } from '@base-ui/react/dialog';
 import { Lineicons } from '@lineiconshq/react-lineicons';
 import { PlusStroke, XmarkCircleStroke } from '@lineiconshq/free-icons';
 import type { NewRequestInput } from '@/components/app/app-preview-context';
-import { RequestFormSelect } from '@/components/app/request-form-select';
-import { Input } from '@/components/ui/input';
-import {
-  createExcuseRequestInput,
-  excuseCategory,
-} from '@/lib/contracts/requests';
-import type { ExcuseCategory } from '@/lib/mock/analytics-data';
-import type { ClassroomItem } from '@/lib/mock/app-data';
-
-const CATEGORIES = excuseCategory.options.map((c) => ({
-  value: c,
-  label: c.charAt(0).toUpperCase() + c.slice(1),
-}));
+import type { WorkspaceMutationOutcome } from '@/components/app/preview-collections';
+import { createExcuseRequestInput } from '@/lib/contracts/requests';
+import { zodFormValidator } from '@/lib/forms/zod-validator';
+import type {
+  ClassroomItem,
+  ExcuseCategory,
+  ExcuseRequestItem,
+} from '@/lib/types/attender';
+import { ExcuseFields } from './excuse-request-fields';
 
 function DialogHeader() {
   return (
@@ -40,7 +37,7 @@ function DialogHeader() {
   );
 }
 
-function RequestFormActions() {
+function ExcuseDialogActions({ submitting }: { submitting: boolean }) {
   return (
     <div className="flex justify-end gap-2.5 pt-2">
       <Dialog.Close className="button button-secondary min-h-[44px] px-4 py-2 text-[13.5px]">
@@ -48,88 +45,72 @@ function RequestFormActions() {
       </Dialog.Close>
       <button
         type="submit"
+        disabled={submitting}
         className="button button-primary min-h-[44px] px-4 py-2 text-[13.5px]"
       >
-        Submit Request
+        {submitting ? 'Submitting…' : 'Submit Request'}
       </button>
     </div>
   );
 }
 
-function ReasonTextarea({
-  value,
-  onChange,
-}: {
-  value: string;
-  onChange: (next: string) => void;
-}) {
-  return (
-    <label className="block space-y-1.5">
-      <span className="field-label">Reason</span>
-      <textarea
-        rows={3}
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        placeholder="Explain the medical or academic conflict..."
-        className="field-input py-2.5 resize-none"
-        required
-      />
-    </label>
-  );
-}
-
-function RequestFormBody({
-  classes,
-  form,
-  error,
-  onPatch,
-  onSubmit,
-}: {
+function RequestFormBody(props: {
   classes: ClassroomItem[];
-  form: NewRequestInput;
-  error: string | null;
-  onPatch: (patch: Partial<NewRequestInput>) => void;
-  onSubmit: (e: FormEvent) => void;
+  onSubmitReq: (
+    input: NewRequestInput,
+  ) => Promise<WorkspaceMutationOutcome<ExcuseRequestItem>>;
+  onDone: () => void;
 }) {
-  const courseOpts = classes.map((c) => ({
-    value: String(c.id),
-    label: `${c.code} · ${c.name}`,
-  }));
+  const { classes, onSubmitReq, onDone } = props;
+  const form = useForm({
+    defaultValues: {
+      classId: classes[0]?.id ?? 1,
+      sessionDate: new Date().toISOString().slice(0, 10),
+      category: 'medical' as ExcuseCategory,
+      reason: '',
+    },
+    validators: {
+      onSubmit: zodFormValidator<NewRequestInput>(createExcuseRequestInput),
+    },
+    onSubmit: async ({ value }) => {
+      const res = await onSubmitReq(value);
+      if (res.ok) onDone();
+    },
+  });
 
   return (
-    <form onSubmit={onSubmit} className="mt-5 space-y-4">
-      {error ? (
-        <p className="rounded-lg bg-[var(--danger-subtle)] text-[var(--danger-ink)] px-3 py-2 text-[13px] font-medium">
-          {error}
-        </p>
-      ) : null}
-      <RequestFormSelect
-        label="Course"
-        value={String(form.classId)}
-        options={courseOpts}
-        onChange={(v) => onPatch({ classId: Number(v) })}
-      />
-      <div className="grid grid-cols-2 gap-3">
-        <label className="block space-y-1.5">
-          <span className="field-label">Session Date</span>
-          <Input
-            type="date"
-            value={form.sessionDate}
-            onChange={(e) => onPatch({ sessionDate: e.target.value })}
-          />
-        </label>
-        <RequestFormSelect
-          label="Category"
-          value={form.category}
-          options={CATEGORIES}
-          onChange={(v) => onPatch({ category: v as ExcuseCategory })}
-        />
-      </div>
-      <ReasonTextarea
-        value={form.reason}
-        onChange={(reason) => onPatch({ reason })}
-      />
-      <RequestFormActions />
+    <form
+      onSubmit={(e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        void form.handleSubmit();
+      }}
+      className="mt-5 space-y-4"
+    >
+      <form.Subscribe
+        selector={(s) => ({
+          values: s.values,
+          errors: {
+            sessionDate: s.fieldMeta.sessionDate?.errors ?? [],
+            reason: s.fieldMeta.reason?.errors ?? [],
+          },
+          submitted: s.submissionAttempts > 0,
+          submitting: s.isSubmitting,
+        })}
+      >
+        {({ values, errors, submitted, submitting }) => (
+          <>
+            <ExcuseFields
+              classes={classes}
+              values={values}
+              errors={errors}
+              submitted={submitted}
+              onPatch={(k, v) => form.setFieldValue(k, v as never)}
+            />
+            <ExcuseDialogActions submitting={submitting} />
+          </>
+        )}
+      </form.Subscribe>
     </form>
   );
 }
@@ -139,29 +120,11 @@ export function ExcuseRequestDialog({
   onSubmit,
 }: {
   classes: ClassroomItem[];
-  onSubmit: (input: NewRequestInput) => void;
+  onSubmit: (
+    input: NewRequestInput,
+  ) => Promise<WorkspaceMutationOutcome<ExcuseRequestItem>>;
 }) {
   const [open, setOpen] = useState(false);
-  const [form, setForm] = useState<NewRequestInput>({
-    classId: classes[0]?.id ?? 1,
-    sessionDate: '2026-11-26',
-    category: 'medical',
-    reason: '',
-  });
-  const [error, setError] = useState<string | null>(null);
-
-  function handleSubmit(e: FormEvent) {
-    e.preventDefault();
-    const parsed = createExcuseRequestInput.safeParse(form);
-    if (!parsed.success) {
-      setError(parsed.error.issues[0]?.message ?? 'Invalid request details.');
-      return;
-    }
-    onSubmit(parsed.data);
-    setForm((prev) => ({ ...prev, reason: '' }));
-    setError(null);
-    setOpen(false);
-  }
 
   return (
     <Dialog.Root open={open} onOpenChange={setOpen}>
@@ -174,11 +137,10 @@ export function ExcuseRequestDialog({
         <Dialog.Popup className="fixed left-1/2 top-1/2 z-[100] w-[min(460px,calc(100vw-32px))] -translate-x-1/2 -translate-y-1/2 rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-6 shadow-2xl">
           <DialogHeader />
           <RequestFormBody
+            key={open ? 'open' : 'closed'}
             classes={classes}
-            form={form}
-            error={error}
-            onPatch={(patch) => setForm((prev) => ({ ...prev, ...patch }))}
-            onSubmit={handleSubmit}
+            onSubmitReq={onSubmit}
+            onDone={() => setOpen(false)}
           />
         </Dialog.Popup>
       </Dialog.Portal>

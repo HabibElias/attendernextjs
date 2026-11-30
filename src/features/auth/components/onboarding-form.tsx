@@ -3,85 +3,73 @@
 import { OnboardingIllustration } from './onboarding-illustration';
 import { OnboardingProgress } from './onboarding-progress';
 import { OnboardingStepPayoff } from './onboarding-step-payoff';
-import { OnboardingStepPersonalize } from './onboarding-step-personalize';
+import { OnboardingStepFeatures } from './onboarding-step-personalize';
 import { OnboardingStepSetup } from './onboarding-step-setup';
 import { OnboardingStepWelcome } from './onboarding-step-welcome';
-import {
-  defaultSetupForRole,
-  useOnboardingWizard,
-} from './onboarding-wizard-state';
+import { useOnboardingWizard } from './onboarding-wizard-state';
 
 type WizardHandle = ReturnType<typeof useOnboardingWizard>;
 
-function PersonalizeOrSetupStep({ wizard }: { wizard: WizardHandle }) {
-  const { subStep, role, goal, preference, setup } = wizard;
-  if (wizard.step === 2) {
-    return (
-      <OnboardingStepPersonalize
-        subStep={subStep}
-        role={role}
-        goal={goal}
-        preference={preference}
-        onSelectRole={wizard.handleSelectRole}
-        onSelectGoal={(g) => {
-          wizard.setGoal(g);
-          wizard.setSubStep('preference');
-        }}
-        onSelectPreference={(p) => {
-          wizard.setPreference(p);
-          wizard.goToStep(3);
-        }}
-        onBack={wizard.handleBackFromPersonalize}
-        onSkip={() => {
-          if (subStep === 'goal') wizard.setSubStep('preference');
-          else wizard.goToStep(3);
-        }}
-      />
-    );
-  }
+function SetupStepAdapter({ wizard }: { wizard: WizardHandle }) {
   return (
     <OnboardingStepSetup
-      role={role ?? 'teacher'}
-      values={setup}
-      onChange={(patch) => wizard.setSetup((prev) => ({ ...prev, ...patch }))}
-      onNext={() => wizard.goToStep(4)}
-      onSkip={() => {
-        wizard.setSetup(defaultSetupForRole(role ?? 'teacher'));
-        wizard.goToStep(4);
-      }}
-      onBack={() => {
-        wizard.setSubStep('preference');
-        wizard.setStep(2);
+      role={wizard.role ?? 'teacher'}
+      fullName={wizard.fullName}
+      draftCourse={wizard.draftCourse}
+      requestedClassIds={wizard.requestedClassIds}
+      actions={{
+        onSaveCourse: (payload) => {
+          wizard.setDraftCourse(payload);
+          wizard.setStep(4);
+        },
+        onSkipCourse: () => {
+          wizard.setDraftCourse(null);
+          wizard.setStep(4);
+        },
+        onToggleRequestedClass: wizard.toggleRequestedClass,
+        onContinueStudent: () => wizard.setStep(4),
+        onSkipStudent: () => {
+          wizard.clearRequestedClasses();
+          wizard.setStep(4);
+        },
+        onBack: () => wizard.setStep(2),
       }}
     />
   );
 }
 
 function ActiveStepView({ wizard }: { wizard: WizardHandle }) {
+  const role = wizard.role ?? 'teacher';
+
   if (wizard.step === 1) {
     return (
       <OnboardingStepWelcome
         firstName={wizard.firstName}
-        onStart={() => {
-          wizard.setSubStep('role');
-          wizard.goToStep(2);
-        }}
-        onSkipIntro={() => {
-          wizard.setSubStep('role');
-          wizard.goToStep(2);
+        role={wizard.role}
+        onSelectRole={wizard.selectRole}
+      />
+    );
+  }
+  if (wizard.step === 2) {
+    return (
+      <OnboardingStepFeatures
+        role={role}
+        department={wizard.department}
+        onBack={() => wizard.setStep(1)}
+        onContinue={(dept) => {
+          wizard.setDepartment(dept);
+          wizard.setStep(3);
         }}
       />
     );
   }
-  if (wizard.step === 2 || wizard.step === 3) {
-    return <PersonalizeOrSetupStep wizard={wizard} />;
-  }
+  if (wizard.step === 3) return <SetupStepAdapter wizard={wizard} />;
   return (
     <OnboardingStepPayoff
-      role={wizard.role ?? 'teacher'}
-      goal={wizard.goal}
-      preference={wizard.preference}
-      setup={wizard.setup}
+      role={role}
+      department={wizard.department}
+      draftCourse={wizard.draftCourse}
+      requestedCount={wizard.requestedClassIds.length}
       isPending={wizard.isPending}
       onBack={() => wizard.setStep(3)}
       onComplete={wizard.handleComplete}
@@ -89,10 +77,16 @@ function ActiveStepView({ wizard }: { wizard: WizardHandle }) {
   );
 }
 
-export function OnboardingForm() {
-  const wizard = useOnboardingWizard();
-  const subProgress =
-    wizard.subStep === 'role' ? 8 : wizard.subStep === 'goal' ? 16 : 25;
+export function OnboardingForm({
+  initialFirstName = '',
+  initialFullName = '',
+  userId,
+}: {
+  initialFirstName?: string;
+  initialFullName?: string;
+  userId?: string;
+}) {
+  const wizard = useOnboardingWizard(initialFirstName, initialFullName, userId);
 
   return (
     <section
@@ -101,19 +95,16 @@ export function OnboardingForm() {
     >
       <OnboardingProgress
         currentStep={wizard.step}
-        subProgress={subProgress}
+        subProgress={0}
         maxVisited={wizard.maxVisited}
-        onJumpStep={(target) => {
-          if (target === 2) wizard.setSubStep('role');
-          wizard.setStep(target);
-        }}
+        onJumpStep={(target) => wizard.setStep(target)}
       />
 
-      {wizard.error && (
+      {wizard.error ? (
         <div className="alert-error" role="alert">
           {wizard.error}
         </div>
-      )}
+      ) : null}
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-center">
         <div className="lg:col-span-5">

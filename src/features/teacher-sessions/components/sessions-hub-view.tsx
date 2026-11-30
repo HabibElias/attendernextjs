@@ -140,15 +140,15 @@ export function SessionsHubView() {
             <PastSessionCard
               key={record.id}
               record={record}
-              onRerun={() => {
-                const created = startSession({
+              onRerun={async () => {
+                const created = await startSession({
                   classId: record.classId,
                   rotationSeconds: record.rotationSeconds,
                   lateAfterMinutes: record.lateAfterMinutes,
                   enforceGeofence: record.enforceGeofence,
                   geofenceRadiusMeters: record.geofenceRadiusMeters,
                 });
-                router.push(`/sessions/${created.id}`);
+                if (created) router.push(`/sessions/${created.id}`);
               }}
             />
           ))}

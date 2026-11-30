@@ -36,9 +36,10 @@ export function ProfileView() {
           <EditProfileDialog
             role={role}
             profile={profile}
-            onSave={(patch) => {
-              updateProfile(patch);
-              setSavedNotice(true);
+            onSave={async (patch) => {
+              const res = await updateProfile(patch);
+              if (res.ok) setSavedNotice(true);
+              return res;
             }}
           />
         }

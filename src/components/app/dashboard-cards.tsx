@@ -83,6 +83,7 @@ export function ActiveSessionHero({
   role: AppRole;
   session: LiveSessionState;
 }) {
+  if (!session.isActive) return null;
   const rotation =
     session.rotationSeconds > 0
       ? `rotates in ${session.secondsRemaining}s`
@@ -105,7 +106,9 @@ export function ActiveSessionHero({
         <span>
           {session.room} · Started {session.startedAt} ·{' '}
           {session.isActive
-            ? `Code ${session.code} · ${rotation}`
+            ? role === 'teacher'
+              ? `Code ${session.code} · ${rotation}`
+              : `Check-in open · ${rotation}`
             : 'Session closed. Open Sessions hub to configure a fresh window.'}
         </span>
       </p>

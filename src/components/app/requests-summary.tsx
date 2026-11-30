@@ -60,7 +60,7 @@ export function UndoNoticeBanner({
   onDismiss,
 }: {
   studentName: string;
-  onUndo: () => void;
+  onUndo?: () => void;
   onDismiss: () => void;
 }) {
   return (
@@ -72,13 +72,15 @@ export function UndoNoticeBanner({
         Updated excuse status for <strong>{studentName}</strong>.
       </span>
       <div className="flex items-center gap-2">
-        <button
-          type="button"
-          onClick={onUndo}
-          className="min-h-[44px] px-3 rounded-lg border border-[var(--line)] bg-[var(--paper)] text-[12px] font-heading font-semibold text-[var(--primary)]"
-        >
-          Undo
-        </button>
+        {onUndo ? (
+          <button
+            type="button"
+            onClick={onUndo}
+            className="min-h-[44px] px-3 rounded-lg border border-[var(--line)] bg-[var(--paper)] text-[12px] font-heading font-semibold text-[var(--primary)]"
+          >
+            Undo
+          </button>
+        ) : null}
         <button
           type="button"
           onClick={onDismiss}

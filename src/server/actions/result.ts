@@ -1,6 +1,7 @@
 import 'server-only';
 import { randomUUID } from 'node:crypto';
 import { ZodError } from 'zod';
+import { BackendActionError } from '../dal/errors';
 import { logBackendFailure } from '../observability';
 
 export type ActionErrorPayload = {
@@ -38,9 +39,17 @@ export function actionError(error: unknown): ActionErrorPayload {
         fields: error.issues.map((issue) => ({
           field: issue.path.join('.') || 'form',
           code: 'INVALID_VALUE',
-          message: 'Invalid field value.',
+          message: issue.message || 'Invalid field value.',
         })),
       },
+    };
+  }
+
+  if (error instanceof BackendActionError) {
+    return {
+      code: error.code,
+      message: error.publicMessage,
+      ...(error.fields?.length ? { details: { fields: error.fields } } : {}),
     };
   }
 

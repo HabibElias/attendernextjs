@@ -3,10 +3,17 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Tabs } from '@base-ui/react/tabs';
-import { useAppPreview } from '@/components/app/app-preview-context';
-import type { ClassroomItem } from '@/lib/mock/app-data';
+import {
+  useAppPreview,
+  type CreateClassInputPayload,
+} from '@/components/app/app-preview-context';
+import { JoinRequestsPanel } from '@/components/app/join-requests-panel';
+import type { WorkspaceMutationOutcome } from '@/components/app/preview-collections';
+import type { ClassroomItem } from '@/lib/types/attender';
 import { ClassCard, ClassesToolbar } from './class-schedule-list';
 import { StudentDirectoryPanel } from './student-directory-panel';
+
+type TeacherClassesTab = 'schedules' | 'directory' | 'requests';
 
 function ScheduleTabPanel({
   classes,
@@ -14,7 +21,9 @@ function ScheduleTabPanel({
   onStart,
 }: {
   classes: ClassroomItem[];
-  onCreate: (item: ClassroomItem) => void;
+  onCreate: (
+    item: CreateClassInputPayload,
+  ) => Promise<WorkspaceMutationOutcome<ClassroomItem>>;
   onStart: (id: number) => void;
 }) {
   const [query, setQuery] = useState('');
@@ -54,42 +63,83 @@ function ScheduleTabPanel({
   );
 }
 
+function TeacherClassesTabs({
+  tab,
+  counts,
+  onTab,
+}: {
+  tab: TeacherClassesTab;
+  counts: { courses: number; students: number; requests: number };
+  onTab: (next: TeacherClassesTab) => void;
+}) {
+  return (
+    <Tabs.Root value={tab} onValueChange={(v) => onTab(v as TeacherClassesTab)}>
+      <Tabs.List className="grid grid-cols-3 sm:inline-flex w-full sm:w-auto items-center rounded-xl border border-[var(--line)] bg-[var(--surface)] p-1 gap-1">
+        <Tabs.Tab
+          value="schedules"
+          className="min-h-[44px] px-2.5 sm:px-3.5 rounded-lg text-[12px] sm:text-[13px] font-heading font-semibold text-[var(--muted)] data-[active]:bg-[var(--primary)] data-[active]:text-white transition-colors whitespace-nowrap"
+        >
+          Courses ({counts.courses})
+        </Tabs.Tab>
+        <Tabs.Tab
+          value="directory"
+          className="min-h-[44px] px-2.5 sm:px-3.5 rounded-lg text-[12px] sm:text-[13px] font-heading font-semibold text-[var(--muted)] data-[active]:bg-[var(--primary)] data-[active]:text-white transition-colors whitespace-nowrap"
+        >
+          Students ({counts.students})
+        </Tabs.Tab>
+        <Tabs.Tab
+          value="requests"
+          className="min-h-[44px] px-2.5 sm:px-3.5 rounded-lg text-[12px] sm:text-[13px] font-heading font-semibold text-[var(--muted)] data-[active]:bg-[var(--primary)] data-[active]:text-white transition-colors whitespace-nowrap"
+        >
+          Requests ({counts.requests})
+        </Tabs.Tab>
+      </Tabs.List>
+    </Tabs.Root>
+  );
+}
+
 export function TeacherClassesView() {
   const router = useRouter();
-  const { classes, directory, addClass, startSession } = useAppPreview();
-  const [tab, setTab] = useState<'schedules' | 'directory'>('schedules');
+  const {
+    classes,
+    directory,
+    joinRequests,
+    addClass,
+    startSession,
+    reviewJoinRequest,
+  } = useAppPreview();
+  const [tab, setTab] = useState<TeacherClassesTab>('schedules');
+  const pendingCount = joinRequests.filter(
+    (r) => r.status === 'pending',
+  ).length;
 
   return (
     <div className="space-y-4">
-      <Tabs.Root
-        value={tab}
-        onValueChange={(v) => setTab(v as 'schedules' | 'directory')}
-      >
-        <Tabs.List className="grid grid-cols-2 sm:inline-flex w-full sm:w-auto items-center rounded-xl border border-[var(--line)] bg-[var(--surface)] p-1 gap-1">
-          <Tabs.Tab
-            value="schedules"
-            className="min-h-[44px] px-2.5 sm:px-3.5 rounded-lg text-[12px] sm:text-[13px] font-heading font-semibold text-[var(--muted)] data-[active]:bg-[var(--primary)] data-[active]:text-white transition-colors whitespace-nowrap"
-          >
-            Schedules ({classes.length})
-          </Tabs.Tab>
-          <Tabs.Tab
-            value="directory"
-            className="min-h-[44px] px-2.5 sm:px-3.5 rounded-lg text-[12px] sm:text-[13px] font-heading font-semibold text-[var(--muted)] data-[active]:bg-[var(--primary)] data-[active]:text-white transition-colors whitespace-nowrap"
-          >
-            Students ({directory.length})
-          </Tabs.Tab>
-        </Tabs.List>
-      </Tabs.Root>
+      <TeacherClassesTabs
+        tab={tab}
+        counts={{
+          courses: classes.length,
+          students: directory.length,
+          requests: pendingCount,
+        }}
+        onTab={setTab}
+      />
 
       {tab === 'directory' ? (
         <StudentDirectoryPanel />
+      ) : tab === 'requests' ? (
+        <JoinRequestsPanel
+          requests={joinRequests}
+          role="teacher"
+          onReview={reviewJoinRequest}
+        />
       ) : (
         <ScheduleTabPanel
           classes={classes}
           onCreate={addClass}
-          onStart={(id) => {
-            const created = startSession(id);
-            router.push(`/sessions/${created.id}`);
+          onStart={async (id) => {
+            const created = await startSession(id);
+            if (created) router.push(`/sessions/${created.id}`);
           }}
         />
       )}

@@ -1,12 +1,15 @@
 'use client';
 
-import { useState, type FormEvent } from 'react';
+import { useForm } from '@tanstack/react-form';
 import {
   OTPInput,
   REGEXP_ONLY_DIGITS_AND_CHARS,
   type SlotProps,
 } from 'input-otp';
+import { toast } from 'sonner';
+import { FormFieldError } from '@/components/ui/field-error';
 import { submitAttendanceInput } from '@/lib/contracts/attendance';
+import { zodFormValidator } from '@/lib/forms/zod-validator';
 
 function OtpSlot({ char, isActive, hasFakeCaret }: SlotProps) {
   return (
@@ -83,6 +86,32 @@ function OtpTokenInput({
   );
 }
 
+function OtpFieldRow({
+  value,
+  errors,
+  submitted,
+  canSubmit,
+  onChange,
+  onTestSample,
+}: {
+  value: string;
+  errors: unknown[];
+  submitted: boolean;
+  canSubmit: boolean;
+  onChange: (v: string) => void;
+  onTestSample: () => void;
+}) {
+  return (
+    <>
+      <OtpTokenInput value={value} onChange={onChange} />
+      <div className="text-center">
+        <FormFieldError errors={errors} submitted={submitted} />
+      </div>
+      <OtpActions canSubmit={canSubmit} onTestSample={onTestSample} />
+    </>
+  );
+}
+
 export function OtpCodeForm({
   activeSessionCode,
   isSessionActive,
@@ -94,38 +123,52 @@ export function OtpCodeForm({
   onSubmitCode: (code: string) => void;
   onValidationError: (msg: string) => void;
 }) {
-  const [value, setValue] = useState('');
+  const form = useForm({
+    defaultValues: { code: '' },
+    validators: {
+      onSubmit: zodFormValidator<{ code: string }>(submitAttendanceInput),
+    },
+    onSubmit: ({ value }) => {
+      const parsed = submitAttendanceInput.safeParse(value);
+      if (!parsed.success) {
+        const msg = 'Enter a valid 6 to 8 character uppercase code.';
+        onValidationError(msg);
+        toast.error(msg);
+        return;
+      }
+      onSubmitCode(parsed.data.code);
+    },
+  });
 
-  function submitCandidate(candidate: string) {
-    const parsed = submitAttendanceInput.safeParse({ code: candidate });
-    if (!parsed.success) {
-      onValidationError('Enter a valid 6 to 8 character uppercase code.');
-      return;
-    }
-    onSubmitCode(parsed.data.code);
-  }
-
-  function handleChange(next: string) {
+  function handleCodeChange(next: string) {
     const clean = next.toUpperCase();
-    setValue(clean);
-    if (isSessionActive && clean === activeSessionCode) submitCandidate(clean);
+    form.setFieldValue('code', clean);
+    if (isSessionActive && clean === activeSessionCode) onSubmitCode(clean);
   }
 
   return (
     <form
-      onSubmit={(e: FormEvent) => {
+      onSubmit={(e) => {
         e.preventDefault();
-        submitCandidate(value);
+        e.stopPropagation();
+        void form.handleSubmit();
       }}
       className="space-y-4"
     >
-      <OtpTokenInput value={value} onChange={handleChange} />
-      <OtpActions
-        canSubmit={value.length >= 6}
-        onTestSample={() =>
-          handleChange(isSessionActive ? activeSessionCode : '000000')
-        }
-      />
+      <form.Field name="code">
+        {(f) => (
+          <OtpFieldRow
+            value={f.state.value}
+            errors={f.state.meta.errors}
+            submitted={form.state.submissionAttempts > 0}
+            canSubmit={f.state.value.length >= 6}
+            onChange={handleCodeChange}
+            onTestSample={() =>
+              handleCodeChange(isSessionActive ? activeSessionCode : '000000')
+            }
+          />
+        )}
+      </form.Field>
     </form>
   );
 }

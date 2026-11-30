@@ -73,9 +73,9 @@ export function CheckInTerminal() {
           <OtpCodeForm
             activeSessionCode={session.code}
             isSessionActive={session.isActive}
-            onSubmitCode={(code) =>
-              setFeedback(recordCheckIn(code, 'code', distanceMeters))
-            }
+            onSubmitCode={async (code) => {
+              setFeedback(await recordCheckIn(code, 'code', distanceMeters));
+            }}
             onValidationError={(msg) =>
               setFeedback({ ok: false, message: msg })
             }
@@ -84,9 +84,9 @@ export function CheckInTerminal() {
           <CameraScanPanel
             activeCode={session.code}
             isSessionActive={session.isActive}
-            onSimulateScan={(code) =>
-              setFeedback(recordCheckIn(code, 'qr', distanceMeters))
-            }
+            onSimulateScan={async (code) => {
+              setFeedback(await recordCheckIn(code, 'qr', distanceMeters));
+            }}
             onFallbackToCode={() => setMode('code')}
           />
         )}

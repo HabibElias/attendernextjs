@@ -1,177 +1,139 @@
 'use client';
 
+import { useForm } from '@tanstack/react-form';
 import { Lineicons } from '@lineiconshq/react-lineicons';
-import { ArrowLeftStroke } from '@lineiconshq/free-icons';
-import type {
-  OnboardingGoal,
-  WorkflowPreference,
-} from '@/lib/contracts/profile';
-import type { AppRole } from '@/lib/mock/app-data';
-import {
-  GOAL_CHOICES,
-  PREFERENCE_CHOICES,
-  ROLE_CHOICES,
-} from '@/lib/mock/onboarding-options';
-import { OnboardingOptionCard } from './onboarding-option-card';
+import { ArrowLeftStroke, ArrowRightStroke } from '@lineiconshq/free-icons';
+import { z } from 'zod';
+import { FormFieldError } from '@/components/ui/field-error';
+import { Input } from '@/components/ui/input';
+import { zodFormValidator } from '@/lib/forms/zod-validator';
+import { ROLE_CAPABILITIES } from '@/lib/mock/onboarding-options';
+import type { AppRole } from '@/lib/types/attender';
+import { resolveOnboardingIcon } from './onboarding-illustration';
 
-export type PersonalizeSubStep = 'role' | 'goal' | 'preference';
+const deptSchema = z.object({
+  department: z
+    .string()
+    .trim()
+    .min(2, 'Enter your department or program.')
+    .max(80),
+});
 
-interface PersonalizeProps {
-  subStep: PersonalizeSubStep;
-  role: AppRole | null;
-  goal?: OnboardingGoal;
-  preference?: WorkflowPreference;
-  onSelectRole: (r: AppRole) => void;
-  onSelectGoal: (g: OnboardingGoal) => void;
-  onSelectPreference: (p: WorkflowPreference) => void;
-  onBack: () => void;
-  onSkip: () => void;
-}
-
-function SubStepHeader({
+function CapabilityRow({
   title,
-  accent,
-  subtitle,
-  subStep,
-  onBack,
+  description,
+  iconKey,
 }: {
   title: string;
-  accent: string;
-  subtitle: string;
-  subStep: PersonalizeSubStep;
-  onBack: () => void;
+  description: string;
+  iconKey: (typeof ROLE_CAPABILITIES)['teacher'][number]['icon'];
 }) {
-  const index = subStep === 'role' ? 1 : subStep === 'goal' ? 2 : 3;
-
   return (
-    <div className="mb-5">
-      <div className="flex items-center justify-between gap-2 mb-2.5">
-        <button
-          type="button"
-          onClick={onBack}
-          className="inline-flex items-center gap-1.5 min-h-[44px] -ml-1.5 px-1.5 text-[13px] font-heading font-semibold text-[var(--muted)] hover:text-[var(--ink)] transition-colors"
-        >
-          <Lineicons icon={ArrowLeftStroke} size={14} />
-          <span>
-            {subStep === 'role' ? 'Back to welcome' : 'Previous question'}
-          </span>
-        </button>
-        <span className="text-[12px] font-heading font-semibold text-[var(--primary)]">
-          Question {index} of 3
-        </span>
+    <div className="flex items-start gap-3 rounded-xl border border-[var(--line)] bg-[var(--paper)]/70 p-3.5">
+      <span className="w-9 h-9 rounded-lg bg-[var(--primary-subtle)] text-[var(--primary)] flex items-center justify-center shrink-0">
+        <Lineicons icon={resolveOnboardingIcon(iconKey)} size={17} />
+      </span>
+      <div className="min-w-0">
+        <h2 className="font-heading text-[14px] font-semibold text-[var(--ink)]">
+          {title}
+        </h2>
+        <p className="text-[12.5px] text-[var(--muted)] leading-relaxed mt-0.5">
+          {description}
+        </p>
       </div>
-      <h1 className="font-heading font-bold text-[24px] sm:text-[30px] leading-[1.18] tracking-[-0.02em] text-[var(--ink)]">
-        {title} <span className="landing-accent-italic">{accent}</span>
-      </h1>
-      <p className="mt-2 text-[14px] sm:text-[15px] text-[var(--muted)] leading-relaxed">
-        {subtitle}
-      </p>
     </div>
   );
 }
 
-function SkipFooter({ onSkip }: { onSkip: () => void }) {
+function FeaturesFooter({ onBack }: { onBack: () => void }) {
   return (
-    <div className="mt-4 flex justify-end">
+    <div className="flex items-center justify-between gap-3 pt-2">
       <button
         type="button"
-        onClick={onSkip}
-        className="inline-flex items-center min-h-[44px] px-3 text-[13px] font-heading font-semibold text-[var(--muted)] hover:text-[var(--primary)] transition-colors"
+        onClick={onBack}
+        className="inline-flex items-center gap-1.5 min-h-[44px] px-2 text-[13px] font-heading font-semibold text-[var(--muted)] hover:text-[var(--ink)]"
       >
-        Skip for now
+        <Lineicons icon={ArrowLeftStroke} size={15} />
+        <span>Back</span>
+      </button>
+      <button type="submit" className="landing-btn-solid min-w-[160px]">
+        <span>Continue</span>
+        <Lineicons icon={ArrowRightStroke} size={15} />
       </button>
     </div>
   );
 }
 
-function RoleStep({ props }: { props: PersonalizeProps }) {
+function FeaturesHeading({ role }: { role: AppRole }) {
   return (
     <div>
-      <SubStepHeader
-        title="Choose your"
-        accent="campus role"
-        subtitle="Select your primary institutional role. This stays bound across all classroom sessions."
-        subStep="role"
-        onBack={props.onBack}
-      />
-      <div className="flex flex-col gap-3">
-        {ROLE_CHOICES.map((item) => (
-          <OnboardingOptionCard
-            key={item.value}
-            selected={props.role === item.value}
-            onSelect={() => props.onSelectRole(item.value)}
-            title={item.title}
-            badge={item.badge}
-            description={item.description}
-            icon={item.icon}
-          />
-        ))}
-      </div>
+      <h2 className="font-heading font-bold text-[22px] sm:text-[26px] text-[var(--ink)] tracking-[-0.015em]">
+        What you get in {role === 'teacher' ? 'Instructor' : 'Student'} mode
+      </h2>
+      <p className="text-[14px] text-[var(--muted)] mt-1">
+        Your workspace comes ready with these tools out of the box.
+      </p>
     </div>
   );
 }
 
-function GoalStep({ props }: { props: PersonalizeProps }) {
-  const activeRole = props.role ?? 'teacher';
+export function OnboardingStepFeatures(props: {
+  role: AppRole;
+  department: string;
+  onContinue: (department: string) => void;
+  onBack: () => void;
+}) {
+  const { role, department, onContinue, onBack } = props;
+  const form = useForm({
+    defaultValues: { department },
+    validators: {
+      onSubmit: zodFormValidator<{ department: string }>(deptSchema),
+    },
+    onSubmit: ({ value }) => onContinue(value.department.trim()),
+  });
+  const capabilities = ROLE_CAPABILITIES[role];
 
   return (
-    <div>
-      <SubStepHeader
-        title="What matters"
-        accent="most first?"
-        subtitle="Pick your top priority so we highlight the right tools from day one."
-        subStep="goal"
-        onBack={props.onBack}
-      />
-      <div className="flex flex-col gap-3">
-        {GOAL_CHOICES[activeRole].map((item) => (
-          <OnboardingOptionCard
-            key={item.value}
-            selected={props.goal === item.value}
-            onSelect={() => props.onSelectGoal(item.value)}
-            title={item.title}
-            description={item.description}
-            icon={item.icon}
+    <form
+      onSubmit={(e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        void form.handleSubmit();
+      }}
+      className="space-y-4"
+    >
+      <FeaturesHeading role={role} />
+      <div className="space-y-2.5">
+        {capabilities.map((cap) => (
+          <CapabilityRow
+            key={cap.title}
+            title={cap.title}
+            description={cap.description}
+            iconKey={cap.icon}
           />
         ))}
       </div>
-      <SkipFooter onSkip={props.onSkip} />
-    </div>
+      <form.Field name="department">
+        {(f) => (
+          <label className="block space-y-1.5">
+            <span className="field-label">Department / Academic Program</span>
+            <Input
+              value={f.state.value}
+              onChange={(e) => f.handleChange(e.target.value)}
+              placeholder={
+                role === 'teacher'
+                  ? 'Department of Computer Science'
+                  : 'B.Sc. Computer Science'
+              }
+            />
+            <FormFieldError
+              errors={f.state.meta.errors}
+              submitted={form.state.submissionAttempts > 0}
+            />
+          </label>
+        )}
+      </form.Field>
+      <FeaturesFooter onBack={onBack} />
+    </form>
   );
-}
-
-function PreferenceStep({ props }: { props: PersonalizeProps }) {
-  const activeRole = props.role ?? 'teacher';
-
-  return (
-    <div>
-      <SubStepHeader
-        title="Pick your"
-        accent="check-in mode"
-        subtitle="Set your default workflow cadence — you can override it anytime per class."
-        subStep="preference"
-        onBack={props.onBack}
-      />
-      <div className="flex flex-col gap-3">
-        {PREFERENCE_CHOICES[activeRole].map((item) => (
-          <OnboardingOptionCard
-            key={item.value}
-            selected={props.preference === item.value}
-            onSelect={() => props.onSelectPreference(item.value)}
-            title={item.title}
-            badge={item.badge}
-            description={item.description}
-            icon={item.icon}
-          />
-        ))}
-      </div>
-      <SkipFooter onSkip={props.onSkip} />
-    </div>
-  );
-}
-
-export function OnboardingStepPersonalize(props: PersonalizeProps) {
-  if (props.subStep === 'role') return <RoleStep props={props} />;
-  if (props.subStep === 'goal') return <GoalStep props={props} />;
-  return <PreferenceStep props={props} />;
 }

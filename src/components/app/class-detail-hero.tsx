@@ -1,3 +1,5 @@
+'use client';
+
 import Link from 'next/link';
 import { Lineicons } from '@lineiconshq/react-lineicons';
 import {
@@ -7,12 +9,16 @@ import {
   Camera1Stroke,
 } from '@lineiconshq/free-icons';
 import { StatusBadge } from '@/components/ui/status-badge';
-import type { AppRole, ClassroomItem } from '@/lib/mock/app-data';
+import type { AppRole, ClassroomItem } from '@/lib/types/attender';
+import { AddStudentsDialog } from './add-students-dialog';
+import { EditClassDialog } from './edit-class-dialog';
 
 function CourseHeroFooter({
+  course,
   role,
   onStartSession,
 }: {
+  course: ClassroomItem;
   role: AppRole;
   onStartSession: () => void;
 }) {
@@ -26,14 +32,18 @@ function CourseHeroFooter({
         <span>Back to Classes</span>
       </Link>
       {role === 'teacher' ? (
-        <button
-          type="button"
-          onClick={onStartSession}
-          className="button button-primary min-h-[44px] px-4 py-2 text-[13.5px] w-full sm:w-auto whitespace-nowrap"
-        >
-          <Lineicons icon={Bolt2Stroke} size={15} />
-          <span>Start Live Session</span>
-        </button>
+        <div className="flex flex-wrap items-center gap-2 justify-end">
+          <EditClassDialog compact course={course} />
+          <AddStudentsDialog lockedClass={course} />
+          <button
+            type="button"
+            onClick={onStartSession}
+            className="button button-secondary min-h-[44px] px-4 py-2 text-[13.5px] whitespace-nowrap"
+          >
+            <Lineicons icon={Bolt2Stroke} size={15} />
+            <span>Start Session</span>
+          </button>
+        </div>
       ) : (
         <Link
           href="/scan"
@@ -88,7 +98,7 @@ export function CourseHeroCard({
 
       <div className="space-y-1 text-[13.5px] text-[var(--muted)]">
         <p>
-          {course.instructor} · {course.room} ·{' '}
+          {course.instructor || 'Instructor'} · {course.room} ·{' '}
           <span className="font-medium text-[var(--ink)] tabular-nums">
             {course.enrolledCount} students
           </span>
@@ -99,7 +109,11 @@ export function CourseHeroCard({
         </p>
       </div>
 
-      <CourseHeroFooter role={role} onStartSession={onStartSession} />
+      <CourseHeroFooter
+        course={course}
+        role={role}
+        onStartSession={onStartSession}
+      />
     </section>
   );
 }

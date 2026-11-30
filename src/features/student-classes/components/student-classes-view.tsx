@@ -6,9 +6,11 @@ import { Tabs } from '@base-ui/react/tabs';
 import { Lineicons } from '@lineiconshq/react-lineicons';
 import { Camera1Stroke } from '@lineiconshq/free-icons';
 import { useAppPreview } from '@/components/app/app-preview-context';
+import { JoinRequestsPanel } from '@/components/app/join-requests-panel';
 import { SegmentedProgressTrack } from '@/components/ui/charts/segmented-progress-track';
 import { StatusBadge } from '@/components/ui/status-badge';
-import type { ClassroomItem } from '@/lib/mock/app-data';
+import type { ClassroomItem } from '@/lib/types/attender';
+import { JoinClassDialog } from './join-class-dialog';
 import { StudentWeeklySchedule } from './student-weekly-schedule';
 
 type StudentClassesTab = 'courses' | 'schedule';
@@ -138,34 +140,41 @@ function EnrolledCoursesPanel({
 }
 
 export function StudentClassesView() {
-  const { classes, session } = useAppPreview();
+  const { classes, session, joinRequests, requestJoinClass } = useAppPreview();
   const [view, setView] = useState<StudentClassesTab>('courses');
   const [filter, setFilter] = useState<CourseFilter>('all');
 
   return (
     <div className="space-y-4">
-      <Tabs.Root
-        value={view}
-        onValueChange={(v) => setView(v as StudentClassesTab)}
-      >
-        <Tabs.List
-          aria-label="Student classes view"
-          className="grid grid-cols-2 sm:inline-flex w-full sm:w-auto items-center rounded-xl border border-[var(--line)] bg-[var(--surface)] p-1 gap-1"
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <Tabs.Root
+          value={view}
+          onValueChange={(v) => setView(v as StudentClassesTab)}
         >
-          <Tabs.Tab
-            value="courses"
-            className="min-h-[44px] px-2.5 sm:px-3.5 rounded-lg text-[12px] sm:text-[13px] font-heading font-semibold text-[var(--muted)] data-[active]:bg-[var(--primary)] data-[active]:text-white transition-colors whitespace-nowrap"
+          <Tabs.List
+            aria-label="Student classes view"
+            className="grid grid-cols-2 sm:inline-flex w-full sm:w-auto items-center rounded-xl border border-[var(--line)] bg-[var(--surface)] p-1 gap-1"
           >
-            My Courses ({classes.length})
-          </Tabs.Tab>
-          <Tabs.Tab
-            value="schedule"
-            className="min-h-[44px] px-2.5 sm:px-3.5 rounded-lg text-[12px] sm:text-[13px] font-heading font-semibold text-[var(--muted)] data-[active]:bg-[var(--primary)] data-[active]:text-white transition-colors whitespace-nowrap"
-          >
-            Weekly Schedule
-          </Tabs.Tab>
-        </Tabs.List>
-      </Tabs.Root>
+            <Tabs.Tab
+              value="courses"
+              className="min-h-[44px] px-2.5 sm:px-3.5 rounded-lg text-[12px] sm:text-[13px] font-heading font-semibold text-[var(--muted)] data-[active]:bg-[var(--primary)] data-[active]:text-white transition-colors whitespace-nowrap"
+            >
+              My Courses ({classes.length})
+            </Tabs.Tab>
+            <Tabs.Tab
+              value="schedule"
+              className="min-h-[44px] px-2.5 sm:px-3.5 rounded-lg text-[12px] sm:text-[13px] font-heading font-semibold text-[var(--muted)] data-[active]:bg-[var(--primary)] data-[active]:text-white transition-colors whitespace-nowrap"
+            >
+              Weekly Schedule
+            </Tabs.Tab>
+          </Tabs.List>
+        </Tabs.Root>
+        <JoinClassDialog onRequestJoin={requestJoinClass} />
+      </div>
+
+      {joinRequests.length > 0 ? (
+        <JoinRequestsPanel requests={joinRequests} role="student" />
+      ) : null}
 
       {view === 'schedule' ? (
         <StudentWeeklySchedule classes={classes} session={session} />

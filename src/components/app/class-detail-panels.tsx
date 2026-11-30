@@ -73,7 +73,8 @@ export function TeacherCourseRosterCard({
       </div>
       {students.length === 0 ? (
         <p className="py-4 text-[13px] text-[var(--muted)]">
-          No sample students are mapped to {course.code} yet.
+          No students are enrolled in {course.code} yet. Use Add Students above
+          to enroll them individually or in bulk.
         </p>
       ) : (
         <div className="divide-y divide-[var(--line)]">

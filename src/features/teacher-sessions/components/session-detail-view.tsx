@@ -144,15 +144,15 @@ function SessionDetailBody({ sessionId }: { sessionId: string }) {
     <div className="space-y-5">
       <CompletedSessionHero
         record={past}
-        onRerun={() => {
-          const created = startSession({
+        onRerun={async () => {
+          const created = await startSession({
             classId: past.classId,
             rotationSeconds: past.rotationSeconds,
             lateAfterMinutes: past.lateAfterMinutes,
             enforceGeofence: past.enforceGeofence,
             geofenceRadiusMeters: past.geofenceRadiusMeters,
           });
-          router.push(`/sessions/${created.id}`);
+          if (created) router.push(`/sessions/${created.id}`);
         }}
       />
       <SessionRosterPanel

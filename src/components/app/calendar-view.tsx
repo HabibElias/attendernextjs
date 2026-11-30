@@ -128,14 +128,16 @@ export function CalendarView() {
     startSession,
   } = useAppPreview();
   const [monthIndex, setMonthIndex] = useState(1);
-  const [selectedDate, setSelectedDate] = useState('2026-11-26');
+  const [selectedDate, setSelectedDate] = useState(
+    () => calendarEvents[0]?.date ?? '2026-11-30',
+  );
   const dayEvents = calendarEvents.filter((e) => e.date === selectedDate);
 
-  function handleLaunch(courseCode: string) {
+  async function handleLaunch(courseCode: string) {
     const matched = classes.find((c) => c.code === courseCode) ?? classes[0];
     if (!matched) return;
-    const created = startSession(matched.id);
-    router.push(`/sessions/${created.id}`);
+    const created = await startSession(matched.id);
+    if (created) router.push(`/sessions/${created.id}`);
   }
 
   return (

@@ -1,7 +1,3 @@
-import type {
-  OnboardingGoal,
-  WorkflowPreference,
-} from '@/lib/contracts/profile';
 import type { AppRole } from './app-data';
 export {
   ONBOARDING_STEP_META,
@@ -29,18 +25,9 @@ export interface RoleChoiceItem {
   icon: OnboardingIconKey;
 }
 
-export interface GoalChoiceItem {
-  value: OnboardingGoal;
+export interface RoleCapabilityItem {
   title: string;
   description: string;
-  icon: OnboardingIconKey;
-}
-
-export interface PreferenceChoiceItem {
-  value: WorkflowPreference;
-  title: string;
-  description: string;
-  badge: string;
   icon: OnboardingIconKey;
 }
 
@@ -48,105 +35,60 @@ export const ROLE_CHOICES: RoleChoiceItem[] = [
   {
     value: 'teacher',
     title: 'Instructor / Faculty',
-    badge: 'Manage & launch roll calls',
+    badge: 'Manage courses & roll calls',
     icon: 'book',
     description:
-      'Create courses, start rotating QR check-ins, spot at-risk students, and review excuses.',
+      'Create courses with weekly schedules, enroll rosters, launch rotating QR check-ins, and review requests.',
   },
   {
     value: 'student',
     title: 'Student / Learner',
-    badge: 'Scan & track standing',
+    badge: 'Request courses & scan QR',
     icon: 'graduation',
     description:
-      'Scan classroom QR codes in under 3 seconds, check weekly schedules, and track standing.',
+      'Find your instructor sections, request entry, scan live classroom QR codes, and submit excuses.',
   },
 ];
 
-export const GOAL_CHOICES: Record<AppRole, GoalChoiceItem[]> = {
+export const ROLE_CAPABILITIES: Record<AppRole, RoleCapabilityItem[]> = {
   teacher: [
     {
-      value: 'fast-qr',
-      title: 'Run fast live QR roll calls',
+      title: 'Weekly course & roster control',
       description:
-        'Project rotating codes at lecture start without slowing down class.',
+        'Add multiple class days and times, invite students 1-by-1 or via email list, and edit schedules anytime.',
+      icon: 'calendar',
+    },
+    {
+      title: 'Live rotating QR & 6-digit roll calls',
+      description:
+        'Start sessions in seconds with timed code rotation, late-threshold rules, and manual status overrides.',
       icon: 'bolt',
     },
     {
-      value: 'at-risk-alerts',
-      title: 'Spot at-risk students early',
+      title: 'Entry requests & documented excuses',
       description:
-        'Surface attendance dips below 80% before midterms and finals.',
-      icon: 'shield',
-    },
-    {
-      value: 'excuse-review',
-      title: 'Automate excuse reviews',
-      description:
-        'Approve documented absence notes and keep clean registrar logs.',
+        'Approve students joining your course sections and review absence documentation from one inbox.',
       icon: 'file',
     },
   ],
   student: [
     {
-      value: 'instant-checkin',
-      title: 'Check in under 3 seconds',
+      title: 'Section-accurate course requests',
       description:
-        'Scan classroom QR displays or enter 6-digit codes reliably in seat.',
+        'Search by code, title, or instructor name so duplicate course codes map cleanly to your section.',
+      icon: 'book',
+    },
+    {
+      title: 'Under-3-second attendance check-in',
+      description:
+        'Scan your lecturer’s live QR display or enter the 6-digit classroom code with instant confirmation.',
       icon: 'qr',
     },
     {
-      value: 'standing-goal',
-      title: 'Protect >= 85% attendance',
+      title: 'Standing metrics & absence notes',
       description:
-        'Monitor term standing per course with instant verified receipts.',
+        'See your personal attendance record, upcoming classes, and send excuse notes when you miss class.',
       icon: 'shield',
-    },
-    {
-      value: 'weekly-schedule',
-      title: 'Organize my weekly schedule',
-      description:
-        'View weekly class meetings, rooms, and excuse updates together.',
-      icon: 'calendar',
-    },
-  ],
-};
-
-export const PREFERENCE_CHOICES: Record<AppRole, PreferenceChoiceItem[]> = {
-  teacher: [
-    {
-      value: 'strict-geofence',
-      title: 'Strict Classroom Guard',
-      badge: '60s QR · 50m Geofence ON',
-      description:
-        'Fast rotating codes every minute with 10-minute late cutoff and room verification.',
-      icon: 'lock',
-    },
-    {
-      value: 'flexible-lecture',
-      title: 'Flexible Lecture Hall',
-      badge: '90s QR · 15m Grace Window',
-      description:
-        'Roomier scan interval tailored for large amphitheaters with relaxed geofence.',
-      icon: 'clock',
-    },
-  ],
-  student: [
-    {
-      value: 'camera-qr',
-      title: 'Camera QR Scanner First',
-      badge: 'Instant scan focus',
-      description:
-        'Open straight into live camera scanning whenever an instructor launches class.',
-      icon: 'qr',
-    },
-    {
-      value: 'backup-code',
-      title: '6-Digit Code & Timetable',
-      badge: 'Rapid code + weekly alerts',
-      description:
-        'Keep the numeric session entry front and center alongside weekly class times.',
-      icon: 'bolt',
     },
   ],
 };

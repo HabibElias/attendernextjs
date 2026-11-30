@@ -15,23 +15,51 @@ import { FiveStateFrame } from '@/components/app/five-state-frame';
 import { DashboardSkeleton } from '@/components/app/workspace-skeletons';
 import type { MetricSummaryProps } from '@/components/ui/charts/metric-summary-card';
 import { StackedAttendanceBars } from '@/components/ui/charts/stacked-attendance-bars';
-import {
-  WEEKLY_ATTENDANCE_TREND,
-  type ExcuseRequestItem,
-  type StudentDirectoryItem,
-} from '@/lib/mock/analytics-data';
 import type {
   ClassroomItem,
+  ExcuseRequestItem,
   LiveSessionState,
   RosterAttendee,
-} from '@/lib/mock/app-data';
+  StudentDirectoryItem,
+} from '@/lib/types/attender';
 
-function buildTeacherStats(
-  roster: RosterAttendee[],
+interface TeacherStatsInput {
+  classes: ClassroomItem[];
+  roster: RosterAttendee[];
+  session: LiveSessionState;
+  directory: StudentDirectoryItem[];
+  requests: ExcuseRequestItem[];
+}
+
+function secondTeacherMetric(
+  classes: ClassroomItem[],
   session: LiveSessionState,
-  directory: StudentDirectoryItem[],
-  requests: ExcuseRequestItem[],
-): MetricSummaryProps[] {
+): MetricSummaryProps {
+  if (session.isActive) {
+    return {
+      label: 'Live Session Code',
+      value: session.code,
+      delta: 'Live',
+      note: `${session.room} live window`,
+      tone: 'primary',
+    };
+  }
+  return {
+    label: 'Active Courses',
+    value: String(classes.length),
+    delta: 'Ready',
+    note: 'Assigned term sections',
+    tone: 'primary',
+  };
+}
+
+function buildTeacherStats({
+  classes,
+  roster,
+  session,
+  directory,
+  requests,
+}: TeacherStatsInput): MetricSummaryProps[] {
   const present = roster.filter((r) => r.status === 'present').length;
   const late = roster.filter((r) => r.status === 'late').length;
   const pending = requests.filter((r) => r.status === 'pending').length;
@@ -41,17 +69,11 @@ function buildTeacherStats(
     {
       label: 'Present Today',
       value: String(present + late),
-      delta: '+4 vs Tue',
+      delta: session.isActive ? 'Checked in' : 'No live window',
       note: `${present} on-time · ${late} late`,
       tone: 'success',
     },
-    {
-      label: 'Live Session Code',
-      value: session.isActive ? session.code : 'Closed',
-      delta: session.isActive ? 'Live' : 'Idle',
-      note: session.isActive ? `${session.room} live window` : 'Open session',
-      tone: 'primary',
-    },
+    secondTeacherMetric(classes, session),
     {
       label: 'Pending Excuses',
       value: String(pending),
@@ -74,15 +96,17 @@ function buildStudentStats(
   receiptCount: number,
   requests: ExcuseRequestItem[],
 ): MetricSummaryProps[] {
-  const ownPending = requests.filter(
-    (r) => r.studentCode === 'STU-1042' && r.status === 'pending',
-  ).length;
+  const attended = classes.reduce((sum, c) => sum + c.attendedCount, 0);
+  const total = classes.reduce((sum, c) => sum + c.totalSessions, 0);
+  const standing = total > 0 ? ((attended / total) * 100).toFixed(1) : '100.0';
+  const ownPending = requests.filter((r) => r.status === 'pending').length;
+
   return [
     {
       label: 'Term Standing',
-      value: '89.1%',
-      delta: '+2.4%',
-      note: '49 of 55 attended',
+      value: `${standing}%`,
+      delta: total > 0 ? 'Live' : 'New',
+      note: `${attended} of ${total} attended`,
       tone: 'success',
     },
     {
@@ -116,14 +140,17 @@ function DashboardSections({ stats }: { stats: MetricSummaryProps[] }) {
     receipts,
     directory,
     calendarEvents,
+    weeklyTrend,
   } = useAppPreview();
 
   return (
     <div className="space-y-5">
-      <ActiveSessionHero role={role} session={session} />
+      {session.isActive ? (
+        <ActiveSessionHero role={role} session={session} />
+      ) : null}
       <KpiGrid stats={stats} />
       <div className="grid grid-cols-1 xl:grid-cols-[1.35fr_1fr] gap-4">
-        <StackedAttendanceBars data={WEEKLY_ATTENDANCE_TREND} />
+        <StackedAttendanceBars data={weeklyTrend} />
         <AttendanceHealthCard role={role} classes={classes} />
       </div>
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
@@ -134,7 +161,9 @@ function DashboardSections({ stats }: { stats: MetricSummaryProps[] }) {
           events={calendarEvents}
         />
       </div>
-      <RecentActivityCard role={role} roster={roster} receipts={receipts} />
+      {role === 'student' || session.isActive ? (
+        <RecentActivityCard role={role} roster={roster} receipts={receipts} />
+      ) : null}
     </div>
   );
 }
@@ -154,7 +183,7 @@ export function DashboardView() {
 
   const stats =
     role === 'teacher'
-      ? buildTeacherStats(roster, session, directory, requests)
+      ? buildTeacherStats({ classes, roster, session, directory, requests })
       : buildStudentStats(classes, receipts.length, requests);
 
   return (

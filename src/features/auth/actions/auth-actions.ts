@@ -1,90 +1,90 @@
 'use server';
 
-import 'server-only';
-import { actionResult } from '@/server/actions/result';
+import { revalidatePath } from 'next/cache';
 import { loginInput, signupInput } from '@/lib/contracts/auth';
-import type {
-  OnboardingGoal,
-  WorkflowPreference,
-} from '@/lib/contracts/profile';
 import { setupProfileInput } from '@/lib/contracts/profile';
+import type { UserProfileState } from '@/lib/types/attender';
+import { actionResult } from '@/server/actions/result';
+import { clearAuthCookies, setAuthCookies } from '@/server/dal/cookies';
+import { goRequest } from '@/server/dal/go-client';
 
-type LoginPayload = {
-  email: string;
-  password: string;
-};
+interface GoAuthResponse {
+  accessToken: string;
+  refreshToken: string;
+  user: UserProfileState;
+}
 
-type SignupPayload = {
-  email: string;
-  password: string;
-  fullName: string;
-};
+interface GoOnboardingResponse extends UserProfileState {
+  accessToken?: string;
+}
 
-type OnboardingPayload = {
-  userId: string;
-  role: 'teacher' | 'student';
-  goal?: OnboardingGoal;
-  preference?: WorkflowPreference;
-  department?: string;
-  courseName?: string;
-  courseCode?: string;
-  courseRoom?: string;
-};
-
-export async function loginAction(payload: LoginPayload) {
+export async function loginAction(payload: unknown) {
   return actionResult(async () => {
     const parsed = loginInput.parse(payload);
-    const isTeacher = parsed.email.toLowerCase().includes('teacher');
-
+    const res = await goRequest<GoAuthResponse>('/auth/login', {
+      method: 'POST',
+      body: parsed,
+      auth: false,
+      retryOn401: false,
+    });
+    await setAuthCookies(res.accessToken, res.refreshToken);
+    revalidatePath('/', 'layout');
     return {
-      user: {
-        id: '11111111-1111-4111-8111-111111111111',
-        email: parsed.email,
-        fullName: isTeacher ? 'Prof. Eleanor Vance' : 'David Miller',
-        role: isTeacher ? ('teacher' as const) : ('student' as const),
-        profileComplete: true,
-      },
-      redirectUrl: isTeacher
-        ? '/dashboard?role=teacher'
-        : '/dashboard?role=student',
+      user: res.user,
+      redirectUrl: res.user.profileComplete ? '/dashboard' : '/onboarding',
     };
   });
 }
 
-export async function signupAction(payload: SignupPayload) {
+export async function signupAction(payload: unknown) {
   return actionResult(async () => {
     const parsed = signupInput.parse(payload);
-
-    return {
-      user: {
-        id: '22222222-2222-4222-8222-222222222222',
-        email: parsed.email,
-        fullName: parsed.fullName,
-        role: null,
-        profileComplete: false,
-      },
-      redirectUrl: '/onboarding',
-    };
+    const res = await goRequest<GoAuthResponse>('/auth/signup', {
+      method: 'POST',
+      body: parsed,
+      auth: false,
+      retryOn401: false,
+    });
+    await setAuthCookies(res.accessToken, res.refreshToken);
+    revalidatePath('/', 'layout');
+    return { user: res.user, redirectUrl: '/onboarding' };
   });
 }
 
-export async function completeOnboardingAction(payload: OnboardingPayload) {
+export async function logoutAction() {
+  return actionResult(async () => {
+    try {
+      await goRequest('/auth/logout', { method: 'POST', retryOn401: false });
+    } catch {
+      // Clear local session cookies even if backend token already expired.
+    }
+    await clearAuthCookies();
+    revalidatePath('/', 'layout');
+    return { signedOut: true, redirectUrl: '/login' };
+  });
+}
+
+export async function completeOnboardingAction(payload: unknown) {
   return actionResult(async () => {
     const parsed = setupProfileInput.parse(payload);
-
-    return {
-      userId: parsed.userId,
-      role: parsed.role,
-      goal: parsed.goal ?? null,
-      preference: parsed.preference ?? null,
-      department: parsed.department ?? null,
-      courseCode: parsed.courseCode ?? null,
-      courseName: parsed.courseName ?? null,
-      courseRoom: parsed.courseRoom ?? null,
-      redirectUrl:
-        parsed.role === 'teacher'
-          ? '/dashboard?role=teacher'
-          : '/dashboard?role=student',
-    };
+    const res = await goRequest<GoOnboardingResponse>('/profile/onboarding', {
+      method: 'POST',
+      body: {
+        role: parsed.role,
+        goal: parsed.goal,
+        preference: parsed.preference,
+        department: parsed.department,
+        courseName: parsed.courseName,
+        courseCode: parsed.courseCode,
+        courseRoom: parsed.courseRoom,
+        course: parsed.course,
+        requestedClassIds: parsed.requestedClassIds,
+      },
+    });
+    if (res.accessToken) {
+      await setAuthCookies(res.accessToken);
+    }
+    revalidatePath('/', 'layout');
+    return { ...res, redirectUrl: '/dashboard' };
   });
 }

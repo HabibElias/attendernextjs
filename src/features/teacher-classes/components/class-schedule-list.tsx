@@ -10,7 +10,10 @@ import {
   PlayStroke,
   Search1Stroke,
 } from '@lineiconshq/free-icons';
-import type { ClassroomItem } from '@/lib/mock/app-data';
+import type { CreateClassInputPayload } from '@/components/app/app-preview-context';
+import { EditClassDialog } from '@/components/app/edit-class-dialog';
+import type { WorkspaceMutationOutcome } from '@/components/app/preview-collections';
+import type { ClassroomItem } from '@/lib/types/attender';
 import { AddClassDialog } from './add-class-dialog';
 
 const DAY_FILTER_OPTIONS = [
@@ -20,6 +23,8 @@ const DAY_FILTER_OPTIONS = [
   'Wednesday',
   'Thursday',
   'Friday',
+  'Saturday',
+  'Sunday',
 ] as const;
 
 export function ClassCard({
@@ -50,6 +55,7 @@ export function ClassCard({
 
       <div className="space-y-1 text-[13px] text-[var(--muted)]">
         <p>
+          {item.instructor ? `${item.instructor} · ` : ''}
           {item.room} ·{' '}
           <span className="font-medium text-[var(--ink)] tabular-nums">
             {item.enrolledCount} students
@@ -62,12 +68,15 @@ export function ClassCard({
       </div>
 
       <div className="mt-auto pt-3 border-t border-[var(--line)] flex flex-wrap items-center justify-between gap-2">
-        <Link
-          href={`/classes/${item.id}`}
-          className="inline-flex items-center min-h-[44px] px-3 py-2 rounded-[var(--radius-sm)] text-[13px] font-heading font-semibold text-[var(--primary)] hover:bg-[var(--primary-subtle)] transition-colors"
-        >
-          View Class
-        </Link>
+        <div className="flex items-center gap-1.5">
+          <Link
+            href={`/classes/${item.id}`}
+            className="inline-flex items-center min-h-[44px] px-3 py-2 rounded-[var(--radius-sm)] text-[13px] font-heading font-semibold text-[var(--primary)] hover:bg-[var(--primary-subtle)] transition-colors"
+          >
+            View Class
+          </Link>
+          <EditClassDialog compact course={item} />
+        </div>
         <button
           type="button"
           onClick={() => onStart(item.id)}
@@ -129,7 +138,9 @@ export function ClassesToolbar({
   onQuery: (v: string) => void;
   dayFilter: string;
   onDayFilter: (v: string) => void;
-  onCreate: (item: ClassroomItem) => void;
+  onCreate: (
+    item: CreateClassInputPayload,
+  ) => Promise<WorkspaceMutationOutcome<ClassroomItem>>;
 }) {
   return (
     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">

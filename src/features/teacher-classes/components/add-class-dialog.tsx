@@ -1,31 +1,27 @@
 'use client';
 
-import { useState, type FormEvent } from 'react';
+import { useState } from 'react';
 import { Dialog } from '@base-ui/react/dialog';
 import { Lineicons } from '@lineiconshq/react-lineicons';
 import { PlusStroke, XmarkCircleStroke } from '@lineiconshq/free-icons';
-import { createClassInput } from '@/lib/contracts/classes';
-import type { ClassroomItem } from '@/lib/mock/app-data';
-import { ClassFormBody, type ClassFormState } from './class-form-fields';
-
-const DEFAULT_FORM: ClassFormState = {
-  name: '',
-  code: 'CS 402',
-  room: 'Room 305',
-  day: 'Friday',
-  start: '10:00',
-  end: '11:30',
-};
+import {
+  useAppPreview,
+  type CreateClassInputPayload,
+} from '@/components/app/app-preview-context';
+import { CourseForm } from '@/components/app/course-form';
+import type { WorkspaceMutationOutcome } from '@/components/app/preview-collections';
+import type { ClassroomItem } from '@/lib/types/attender';
 
 function DialogHeader() {
   return (
-    <div className="flex items-start justify-between gap-3">
+    <div className="flex items-start justify-between gap-3 pb-3 border-b border-[var(--line)]">
       <div>
         <Dialog.Title className="font-heading text-[18px] font-semibold text-[var(--ink)]">
           Create New Course
         </Dialog.Title>
         <Dialog.Description className="text-[13px] text-[var(--muted)] mt-1">
-          Validated against shared contract rules before adding to roster.
+          Add course code, instructor name, weekly schedules, and optional
+          initial students.
         </Dialog.Description>
       </div>
       <Dialog.Close
@@ -38,49 +34,15 @@ function DialogHeader() {
   );
 }
 
-function buildCreatedClass(form: ClassFormState, name: string): ClassroomItem {
-  return {
-    id: Date.now(),
-    code: form.code.trim() || 'NEW 101',
-    name,
-    room: form.room.trim() || 'Room TBA',
-    instructor: 'Prof. Eleanor Vance',
-    enrolledCount: 24,
-    schedules: [
-      { id: Date.now(), day: form.day, start: form.start, end: form.end },
-    ],
-    attendanceRate: 100,
-    attendedCount: 0,
-    totalSessions: 0,
-    lastCheckIn: 'New course',
-  };
-}
-
 export function AddClassDialog({
   onCreate,
 }: {
-  onCreate: (item: ClassroomItem) => void;
+  onCreate: (
+    item: CreateClassInputPayload,
+  ) => Promise<WorkspaceMutationOutcome<ClassroomItem>>;
 }) {
+  const { profile } = useAppPreview();
   const [open, setOpen] = useState(false);
-  const [form, setForm] = useState<ClassFormState>(DEFAULT_FORM);
-  const [error, setError] = useState<string | null>(null);
-
-  function handleSubmit(e: FormEvent) {
-    e.preventDefault();
-    const parsed = createClassInput.safeParse({
-      name: form.name.trim(),
-      icon: '0xe001',
-      schedules: [{ day: form.day, start: form.start, end: form.end }],
-    });
-    if (!parsed.success) {
-      setError(parsed.error.issues[0]?.message ?? 'Invalid class details.');
-      return;
-    }
-    onCreate(buildCreatedClass(form, parsed.data.name));
-    setForm(DEFAULT_FORM);
-    setError(null);
-    setOpen(false);
-  }
 
   return (
     <Dialog.Root open={open} onOpenChange={setOpen}>
@@ -90,13 +52,19 @@ export function AddClassDialog({
       </Dialog.Trigger>
       <Dialog.Portal>
         <Dialog.Backdrop className="fixed inset-0 z-[95] bg-black/50 backdrop-blur-xs" />
-        <Dialog.Popup className="fixed left-1/2 top-1/2 z-[100] w-[min(460px,calc(100vw-32px))] -translate-x-1/2 -translate-y-1/2 rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-6 shadow-2xl">
+        <Dialog.Popup className="fixed left-1/2 top-1/2 z-[100] w-[min(620px,calc(100vw-24px))] max-h-[90dvh] overflow-y-auto -translate-x-1/2 -translate-y-1/2 rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-5 sm:p-6 shadow-2xl space-y-4">
           <DialogHeader />
-          <ClassFormBody
-            form={form}
-            error={error}
-            onPatch={(patch) => setForm((prev) => ({ ...prev, ...patch }))}
-            onSubmit={handleSubmit}
+          <CourseForm
+            key={open ? 'open' : 'closed'}
+            mode="create"
+            defaultInstructorName={profile.name}
+            submitLabel="Create Course"
+            onSecondaryAction={() => setOpen(false)}
+            onSubmitPayload={async (payload) => {
+              const res = await onCreate(payload);
+              if (res.ok) setOpen(false);
+              return res;
+            }}
           />
         </Dialog.Popup>
       </Dialog.Portal>

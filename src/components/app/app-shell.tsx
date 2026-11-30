@@ -107,7 +107,7 @@ function MobileBottomBar() {
 }
 
 export function AppShell({ children }: { children: ReactNode }) {
-  const { sidebarCollapsed } = useAppPreview();
+  const { sidebarCollapsed, actionError, clearActionError } = useAppPreview();
 
   return (
     <div
@@ -119,6 +119,21 @@ export function AppShell({ children }: { children: ReactNode }) {
       <div className="min-w-0 flex flex-col">
         <PreviewToolbar />
         <main className="flex-1 flex flex-col p-4 sm:p-6 lg:p-8 pb-24 md:pb-10 max-w-[1180px] w-full mx-auto">
+          {actionError ? (
+            <div
+              role="alert"
+              className="mb-4 rounded-xl border border-[var(--danger)]/30 bg-[var(--danger-subtle)] text-[var(--danger-ink)] px-4 py-2.5 text-[13px] font-medium flex items-center justify-between gap-3"
+            >
+              <span>{actionError}</span>
+              <button
+                type="button"
+                onClick={clearActionError}
+                className="text-[12px] font-heading font-semibold underline shrink-0"
+              >
+                Dismiss
+              </button>
+            </div>
+          ) : null}
           {children}
         </main>
       </div>

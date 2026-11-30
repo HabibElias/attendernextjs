@@ -10,7 +10,9 @@ import {
   TeacherCourseRosterCard,
 } from '@/components/app/class-detail-panels';
 import { FiveStateFrame } from '@/components/app/five-state-frame';
+import { JoinRequestsPanel } from '@/components/app/join-requests-panel';
 import { ClassDetailSkeleton } from '@/components/app/workspace-skeletons';
+import type { ClassroomItem } from '@/lib/types/attender';
 
 function MissingClassNotice() {
   return (
@@ -36,30 +38,61 @@ function MissingClassNotice() {
   );
 }
 
-export function ClassDetailView({ classId }: { classId: string }) {
+function ClassDetailBody({ course }: { course: ClassroomItem }) {
   const router = useRouter();
   const {
     role,
-    viewState,
-    setViewState,
-    classes,
     session,
     directory,
     receipts,
     requests,
+    joinRequests,
+    reviewJoinRequest,
     startSession,
   } = useAppPreview();
 
-  const course = classes.find((c) => String(c.id) === classId);
-  if (!course) return <MissingClassNotice />;
-
   const students = directory.filter((s) => s.courseCodes.includes(course.code));
   const courseReceipts = receipts.filter((r) => r.className === course.name);
-  const courseRequests = requests.filter((r) =>
-    role === 'teacher'
-      ? r.courseCode === course.code
-      : r.courseCode === course.code && r.studentCode === 'STU-1042',
+  const courseRequests = requests.filter((r) => r.courseCode === course.code);
+  const classJoinRequests = joinRequests.filter((r) => r.classId === course.id);
+
+  return (
+    <div className="space-y-5">
+      <CourseHeroCard
+        course={course}
+        role={role}
+        isLive={session.isActive && session.classId === course.id}
+        onStartSession={async () => {
+          const created = await startSession(course.id);
+          if (created) router.push(`/sessions/${created.id}`);
+        }}
+      />
+      <CourseMetricGrid
+        course={course}
+        role={role}
+        courseRequests={courseRequests}
+      />
+      {role === 'teacher' && classJoinRequests.length > 0 ? (
+        <JoinRequestsPanel
+          requests={classJoinRequests}
+          role="teacher"
+          title={`Entry Requests for ${course.code}`}
+          onReview={reviewJoinRequest}
+        />
+      ) : null}
+      {role === 'teacher' ? (
+        <TeacherCourseRosterCard course={course} students={students} />
+      ) : (
+        <StudentCourseStandingCard course={course} receipts={courseReceipts} />
+      )}
+    </div>
   );
+}
+
+export function ClassDetailView({ classId }: { classId: string }) {
+  const { viewState, setViewState, classes } = useAppPreview();
+  const course = classes.find((c) => String(c.id) === classId);
+  if (!course) return <MissingClassNotice />;
 
   return (
     <FiveStateFrame
@@ -69,30 +102,7 @@ export function ClassDetailView({ classId }: { classId: string }) {
       emptyTitle="Class details unavailable"
       emptyBody="Select an enrolled or assigned course from the classes directory."
     >
-      <div className="space-y-5">
-        <CourseHeroCard
-          course={course}
-          role={role}
-          isLive={session.isActive && session.classId === course.id}
-          onStartSession={() => {
-            const created = startSession(course.id);
-            router.push(`/sessions/${created.id}`);
-          }}
-        />
-        <CourseMetricGrid
-          course={course}
-          role={role}
-          courseRequests={courseRequests}
-        />
-        {role === 'teacher' ? (
-          <TeacherCourseRosterCard course={course} students={students} />
-        ) : (
-          <StudentCourseStandingCard
-            course={course}
-            receipts={courseReceipts}
-          />
-        )}
-      </div>
+      <ClassDetailBody course={course} />
     </FiveStateFrame>
   );
 }

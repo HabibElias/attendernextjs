@@ -48,7 +48,7 @@ function StackedColumn({
         />
       </div>
       <span
-        className={`text-[11px] font-heading tabular-nums ${
+        className={`text-[11px] font-heading tabular-nums truncate max-w-full ${
           selected ? 'font-semibold text-[var(--ink)]' : 'text-[var(--muted)]'
         }`}
       >
@@ -114,17 +114,23 @@ export function StackedAttendanceBars({
         </h2>
         <ActivePeriodBadge point={active} />
       </div>
-      <div className="grid grid-cols-6 gap-1 sm:gap-2 items-end pt-1">
-        {data.map((point, idx) => (
-          <StackedColumn
-            key={point.label}
-            point={point}
-            maxTotal={maxTotal}
-            selected={idx === activeIndex}
-            onSelect={() => setActiveIndex(idx)}
-          />
-        ))}
-      </div>
+      {data.length === 0 ? (
+        <p className="py-8 text-center text-[13px] text-[var(--muted)]">
+          No completed session attendance trends recorded yet.
+        </p>
+      ) : (
+        <div className="grid grid-cols-6 gap-1 sm:gap-2 items-end pt-1">
+          {data.map((point, idx) => (
+            <StackedColumn
+              key={`${point.label}-${idx}`}
+              point={point}
+              maxTotal={maxTotal}
+              selected={idx === activeIndex}
+              onSelect={() => setActiveIndex(idx)}
+            />
+          ))}
+        </div>
+      )}
       <StackedBarsLegend />
     </section>
   );
