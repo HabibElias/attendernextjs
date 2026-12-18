@@ -6,19 +6,16 @@ import {
   getRefreshToken,
   trySetAuthCookies,
 } from './cookies';
-import { BackendActionError, type ActionFieldError } from './errors';
-
-interface GoEnvelopeError {
-  field: string;
-  message: string;
-}
+import { clientForwardHeaders } from './client-headers';
+import { BackendActionError } from './errors';
+import { mapFieldErrors, mapStatusCode, safeMessage } from './go-errors';
 
 interface GoEnvelope<T> {
   success?: boolean;
   message?: string;
   code?: string;
   data?: T;
-  errors?: GoEnvelopeError[];
+  errors?: { field: string; message: string }[];
 }
 
 export interface GoAuthTokens {
@@ -38,43 +35,6 @@ function goApiBase(): string {
   if (raw.endsWith('/api/v1')) return raw;
   if (raw.endsWith('/api')) return `${raw}/v1`;
   return `${raw}/api/v1`;
-}
-
-function mapStatusCode(status: number, envelopeCode?: string): string {
-  const table: Record<number, string> = {
-    401: 'UNAUTHENTICATED',
-    403: 'FORBIDDEN',
-    404: 'NOT_FOUND',
-    409: 'CONFLICT',
-    503: 'SERVICE_UNAVAILABLE',
-  };
-  if (table[status]) return table[status];
-  if (status === 400 || status === 422) {
-    return envelopeCode === 'CONFLICT' ? 'CONFLICT' : 'VALIDATION_FAILED';
-  }
-  return 'INTERNAL_ERROR';
-}
-
-function safeMessage(status: number, rawMessage?: string): string {
-  if (status >= 500) return 'The request could not be completed.';
-  const cleaned = rawMessage?.trim();
-  if (cleaned && cleaned.length <= 180) return cleaned;
-  const fallback: Record<number, string> = {
-    401: 'Please sign in to continue.',
-    403: 'Permission denied.',
-    404: 'Resource not found.',
-    409: 'Conflict with existing state.',
-  };
-  return fallback[status] ?? 'Check your request and try again.';
-}
-
-function mapFieldErrors(errors?: GoEnvelopeError[]): ActionFieldError[] {
-  if (!errors?.length) return [];
-  return errors.map((entry) => ({
-    field: entry.field || 'form',
-    code: 'INVALID_VALUE',
-    message: entry.message,
-  }));
 }
 
 async function fetchJson(url: string, init: RequestInit): Promise<Response> {
@@ -104,7 +64,10 @@ async function refreshSessionTokens(): Promise<string | null> {
 
   const res = await fetchJson(`${goApiBase()}/auth/refresh`, {
     method: 'POST',
-    headers: { 'content-type': 'application/json' },
+    headers: {
+      ...(await clientForwardHeaders()),
+      'content-type': 'application/json',
+    },
     body: JSON.stringify({ refreshToken }),
   });
   if (!res.ok) {
@@ -135,11 +98,11 @@ async function resolveBearerToken(retryOn401: boolean): Promise<string> {
   );
 }
 
-function buildRequestInit(
+async function buildRequestInit(
   options: GoRequestOptions,
   token: string | null,
-): RequestInit {
-  const headers: Record<string, string> = {};
+): Promise<RequestInit> {
+  const headers = await clientForwardHeaders();
   if (options.body !== undefined) headers['content-type'] = 'application/json';
   if (token) headers.authorization = `Bearer ${token}`;
   return {
@@ -175,7 +138,7 @@ export async function goRequest<T>(
   const normalizedPath = path.startsWith('/') ? path : `/${path}`;
   const res = await fetchJson(
     `${goApiBase()}${normalizedPath}`,
-    buildRequestInit(options, token),
+    await buildRequestInit(options, token),
   );
 
   if (isAuthRetryNeeded(res.status, options)) {

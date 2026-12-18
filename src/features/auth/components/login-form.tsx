@@ -1,97 +1,17 @@
 'use client';
 
 import { useForm } from '@tanstack/react-form';
+import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { toast } from 'sonner';
 import { Lineicons } from '@lineiconshq/react-lineicons';
 import { ArrowRightStroke } from '@lineiconshq/free-icons';
-import { FormFieldError } from '@/components/ui/field-error';
-import { Input } from '@/components/ui/input';
-import { PasswordInput } from '@/components/ui/password-input';
 import { loginInput } from '@/lib/contracts/auth';
 import { zodFormValidator } from '@/lib/forms/zod-validator';
 import { loginAction } from '../actions/auth-actions';
-
-interface LoginDraft {
-  email: string;
-  password: string;
-}
-
-function DemoButtons({
-  onFill,
-  disabled,
-}: {
-  onFill: (type: 'teacher' | 'student') => void;
-  disabled: boolean;
-}) {
-  return (
-    <div className="mt-6 pt-5 border-t border-[var(--line)] flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--muted)]">
-      <span>Demo quick fill:</span>
-      <div className="flex items-center gap-2">
-        <button
-          type="button"
-          onClick={() => onFill('teacher')}
-          disabled={disabled}
-          className="px-3 py-1.5 rounded-full border border-[var(--line)] bg-[var(--paper)] font-semibold text-[var(--ink)] hover:border-[var(--primary)] hover:text-[var(--primary)] transition-colors"
-        >
-          Instructor
-        </button>
-        <button
-          type="button"
-          onClick={() => onFill('student')}
-          disabled={disabled}
-          className="px-3 py-1.5 rounded-full border border-[var(--line)] bg-[var(--paper)] font-semibold text-[var(--ink)] hover:border-[var(--primary)] hover:text-[var(--primary)] transition-colors"
-        >
-          Student
-        </button>
-      </div>
-    </div>
-  );
-}
-
-function LoginInputs(props: {
-  email: string;
-  password: string;
-  errors: Record<string, unknown[]>;
-  submitted: boolean;
-  disabled: boolean;
-  onFieldChange: (key: keyof LoginDraft, val: string) => void;
-}) {
-  const { email, password, errors, submitted, disabled, onFieldChange } = props;
-  return (
-    <>
-      <div className="field">
-        <label htmlFor="email" className="field-label">
-          Academic Email
-        </label>
-        <Input
-          id="email"
-          type="email"
-          value={email}
-          onChange={(e) => onFieldChange('email', e.target.value)}
-          placeholder="name@university.edu"
-          disabled={disabled}
-        />
-        <FormFieldError errors={errors.email ?? []} submitted={submitted} />
-      </div>
-      <div className="field">
-        <label htmlFor="password" className="field-label">
-          Password
-        </label>
-        <PasswordInput
-          id="password"
-          label="Password"
-          value={password}
-          onChange={(e) => onFieldChange('password', e.target.value)}
-          placeholder="••••••••"
-          disabled={disabled}
-        />
-        <FormFieldError errors={errors.password ?? []} submitted={submitted} />
-      </div>
-    </>
-  );
-}
+import { DemoButtons, LoginInputs, type LoginDraft } from './login-fields';
+import { MfaChallengeForm } from './mfa-challenge-form';
 
 function LoginSubmitBlock(props: {
   values: LoginDraft;
@@ -143,18 +63,36 @@ function selectLoginView(s: {
   };
 }
 
+function handleLoginError(
+  error: { code: string; message: string },
+  email: string,
+  router: ReturnType<typeof useRouter>,
+) {
+  toast.error(error.message);
+  if (error.code === 'EMAIL_NOT_VERIFIED') {
+    sessionStorage.setItem('attender:pending-email', email);
+    router.push('/check-email');
+  }
+}
+
 export function LoginForm() {
   const router = useRouter();
+  const [mfaStep, setMfaStep] = useState(false);
   const form = useForm({
     defaultValues: { email: '', password: '' },
     validators: { onSubmit: zodFormValidator<LoginDraft>(loginInput) },
     onSubmit: async ({ value }) => {
       const res = await loginAction(value);
-      if (res.error) return void toast.error(res.error.message);
+      if (res.error) return handleLoginError(res.error, value.email, router);
+      if (res.data.mfaRequired) return setMfaStep(true);
       toast.success('Signed in to Attender.');
-      if (res.data?.redirectUrl) router.push(res.data.redirectUrl);
+      if (res.data.redirectUrl) router.push(res.data.redirectUrl);
     },
   });
+
+  if (mfaStep) {
+    return <MfaChallengeForm onCancel={() => setMfaStep(false)} />;
+  }
 
   function fillDemo(type: 'teacher' | 'student') {
     const email =

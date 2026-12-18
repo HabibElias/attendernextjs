@@ -14,7 +14,8 @@ Read this document and the Flutter analysis blueprint before making changes.
   - App routes: `src/app/(app)/dashboard`, `src/app/(app)/classes`, `src/app/(app)/sessions`, `src/app/(app)/scan`, `src/app/(app)/profile`
   - API routes: `src/app/api/v1/*`
   - Routes only compose and delegate. Keep route, page, and layout files <= 60 nonblank/noncomment lines.
-- **Feature Names**: `auth`, `teacher-classes`, `teacher-sessions`, `student-classes`, `attendance-qr`, `profile`.
+- **Feature Names**: `auth`, `teacher-classes`, `teacher-sessions`, `student-classes`, `attendance-qr`, `profile`, `account-security` (password, MFA, sessions, role requests), `admin-console` (users, approvals, audit, alerts, backups, access review).
+- **Security**: see `docs/security/`. CSP with per-request nonces lives in `src/proxy.ts`; cookie-authenticated non-GET route handlers call `assertSameOrigin`. Never put personal data in URLs.
   Features never import other features directly. Share through `src/components/ui`, `src/lib`, or `src/server`.
 - **Server Boundaries**:
   - Runtime `src/server` modules must import `server-only`.

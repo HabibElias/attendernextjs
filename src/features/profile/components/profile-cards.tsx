@@ -5,6 +5,26 @@ import { Lineicons } from '@lineiconshq/react-lineicons';
 import { ExitStroke, Locked1Stroke } from '@lineiconshq/free-icons';
 import type { UserProfileState } from '@/lib/mock/role-store';
 
+function ProfileAccountLinks() {
+  return (
+    <>
+      <Link
+        href="/account/security"
+        className="flex-1 sm:flex-initial button button-secondary min-h-[44px] px-4 py-2 text-[13px] whitespace-nowrap"
+      >
+        <span>Security</span>
+      </Link>
+      <Link
+        href="/signout"
+        className="flex-1 sm:flex-initial button button-secondary min-h-[44px] px-4 py-2 text-[13px] whitespace-nowrap"
+      >
+        <Lineicons icon={ExitStroke} size={15} />
+        <span>Sign Out</span>
+      </Link>
+    </>
+  );
+}
+
 export function ProfileHeroCard({
   profile,
   roleLabel,
@@ -50,13 +70,7 @@ export function ProfileHeroCard({
         </div>
         <div className="flex flex-wrap sm:flex-nowrap items-center gap-2.5 w-full sm:w-auto sm:pt-3.5 shrink-0">
           {editAction}
-          <Link
-            href="/signout"
-            className="flex-1 sm:flex-initial button button-secondary min-h-[44px] px-4 py-2 text-[13px] whitespace-nowrap"
-          >
-            <Lineicons icon={ExitStroke} size={15} />
-            <span>Sign Out</span>
-          </Link>
+          <ProfileAccountLinks />
         </div>
       </div>
     </section>

@@ -13,6 +13,7 @@ export default async function AppGroupLayout({
   const state = await loadWorkspaceState();
   if (state.status === 'unauthenticated') redirect('/login');
   if (state.status === 'onboarding') redirect('/onboarding');
+  if (state.status === 'admin') redirect('/admin');
   if (state.status === 'unavailable') return <BackendUnavailable />;
 
   return (

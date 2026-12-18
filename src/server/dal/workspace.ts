@@ -55,6 +55,7 @@ export interface GoSessionDetail {
 export type WorkspaceLoadResult =
   | { status: 'unauthenticated' }
   | { status: 'onboarding'; profile: UserProfileState }
+  | { status: 'admin' }
   | { status: 'ready'; data: WorkspaceBootstrap }
   | { status: 'unavailable' };
 

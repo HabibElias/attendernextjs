@@ -1,12 +1,14 @@
 'use client';
 
 import { useForm } from '@tanstack/react-form';
+import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { toast } from 'sonner';
 import { z } from 'zod';
 import { Lineicons } from '@lineiconshq/react-lineicons';
 import { ArrowRightStroke } from '@lineiconshq/free-icons';
+import { TurnstileWidget } from '@/components/ui/turnstile-widget';
 import { signupInput } from '@/lib/contracts/auth';
 import { zodFormValidator } from '@/lib/forms/zod-validator';
 import { writeOnboardingSeed } from '@/lib/mock/onboarding-store';
@@ -18,6 +20,7 @@ import {
 } from './signup-fields';
 
 const signupFormSchema = signupInput
+  .omit({ captchaToken: true })
   .extend({ confirmPassword: z.string().min(1, 'Confirm your password.') })
   .refine((v) => v.password === v.confirmPassword, {
     message: 'Passwords do not match.',
@@ -72,9 +75,7 @@ function SignupSubmitBlock(props: {
         disabled={submitting}
         className="landing-btn-solid w-full mt-4"
       >
-        <span>
-          {submitting ? 'Creating Account...' : 'Continue to Role Setup'}
-        </span>
+        <span>{submitting ? 'Creating Account...' : 'Create Account'}</span>
         <Lineicons icon={ArrowRightStroke} size={16} />
       </button>
     </>
@@ -83,6 +84,7 @@ function SignupSubmitBlock(props: {
 
 export function SignupForm() {
   const router = useRouter();
+  const [captchaToken, setCaptchaToken] = useState('');
   const form = useForm({
     defaultValues: {
       fullName: '',
@@ -92,17 +94,19 @@ export function SignupForm() {
     },
     validators: { onSubmit: zodFormValidator<SignupDraft>(signupFormSchema) },
     onSubmit: async ({ value }) => {
+      if (!captchaToken) {
+        return void toast.error('Complete the human verification first.');
+      }
       const res = await signupAction({
         fullName: value.fullName,
         email: value.email,
         password: value.password,
+        captchaToken,
       });
       if (res.error) return void toast.error(res.error.message);
-      toast.success('Account created! Let us set up your workspace.');
-      if (res.data?.redirectUrl) {
-        writeOnboardingSeed({ fullName: value.fullName, email: value.email });
-        router.push(res.data.redirectUrl);
-      }
+      writeOnboardingSeed({ fullName: value.fullName, email: value.email });
+      sessionStorage.setItem('attender:pending-email', value.email);
+      router.push(res.data.redirectUrl);
     },
   });
 
@@ -126,6 +130,9 @@ export function SignupForm() {
           />
         )}
       </form.Subscribe>
+      <div className="mt-4">
+        <TurnstileWidget action="signup" onToken={setCaptchaToken} />
+      </div>
       <p className="auth-footer">
         Already have an account?{' '}
         <Link href="/login" className="text-link">

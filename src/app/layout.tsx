@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from 'next';
+import { headers } from 'next/headers';
 import { AppToaster } from '@/components/ui/app-toaster';
 import { inter, playfair, poppins, SITE_METADATA } from '@/lib/layout-config';
 import { THEME_INIT_SCRIPT } from '@/lib/theme';
@@ -12,11 +13,14 @@ export const viewport: Viewport = {
   initialScale: 1,
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  // Reading the nonce makes every page render per request, so each response
+  // carries a fresh CSP nonce (see src/proxy.ts).
+  const nonce = (await headers()).get('x-nonce') ?? undefined;
   return (
     <html
       lang="en"
@@ -24,7 +28,10 @@ export default function RootLayout({
       suppressHydrationWarning
     >
       <head>
-        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+        <script
+          nonce={nonce}
+          dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }}
+        />
       </head>
       <body className="antialiased">
         {children}

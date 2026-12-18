@@ -1,21 +1,30 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
-import { loginInput, signupInput } from '@/lib/contracts/auth';
+import { loginInput, mfaLoginInput, signupInput } from '@/lib/contracts/auth';
 import { setupProfileInput } from '@/lib/contracts/profile';
 import type { UserProfileState } from '@/lib/types/attender';
 import { actionResult } from '@/server/actions/result';
 import { clearAuthCookies, setAuthCookies } from '@/server/dal/cookies';
 import { goRequest } from '@/server/dal/go-client';
-
-interface GoAuthResponse {
-  accessToken: string;
-  refreshToken: string;
-  user: UserProfileState;
-}
+import {
+  clearMfaChallenge,
+  setMfaChallenge,
+  takeMfaChallenge,
+} from '@/server/dal/mfa-cookie';
+import { redirectAfterLogin, type GoAuthResponse } from './auth-redirect';
 
 interface GoOnboardingResponse extends UserProfileState {
   accessToken?: string;
+}
+
+async function finishLogin(res: GoAuthResponse) {
+  if (!res.accessToken || !res.refreshToken) {
+    throw new Error('UNAUTHENTICATED');
+  }
+  await setAuthCookies(res.accessToken, res.refreshToken);
+  revalidatePath('/', 'layout');
+  return { mfaRequired: false, redirectUrl: redirectAfterLogin(res) };
 }
 
 export async function loginAction(payload: unknown) {
@@ -27,27 +36,43 @@ export async function loginAction(payload: unknown) {
       auth: false,
       retryOn401: false,
     });
-    await setAuthCookies(res.accessToken, res.refreshToken);
-    revalidatePath('/', 'layout');
-    return {
-      user: res.user,
-      redirectUrl: res.user.profileComplete ? '/dashboard' : '/onboarding',
-    };
+    if (res.mfaRequired && res.mfaToken) {
+      await setMfaChallenge(res.mfaToken);
+      return { mfaRequired: true, redirectUrl: null };
+    }
+    return finishLogin(res);
+  });
+}
+
+export async function verifyMfaLoginAction(payload: unknown) {
+  return actionResult(async () => {
+    const mfaToken = await takeMfaChallenge();
+    if (!mfaToken) throw new Error('UNAUTHENTICATED');
+    const parsed = mfaLoginInput.parse({
+      ...(payload as object),
+      mfaToken,
+    });
+    const res = await goRequest<GoAuthResponse>('/auth/mfa/verify', {
+      method: 'POST',
+      body: parsed,
+      auth: false,
+      retryOn401: false,
+    });
+    await clearMfaChallenge();
+    return finishLogin(res);
   });
 }
 
 export async function signupAction(payload: unknown) {
   return actionResult(async () => {
     const parsed = signupInput.parse(payload);
-    const res = await goRequest<GoAuthResponse>('/auth/signup', {
+    const res = await goRequest<{ message: string }>('/auth/signup', {
       method: 'POST',
       body: parsed,
       auth: false,
       retryOn401: false,
     });
-    await setAuthCookies(res.accessToken, res.refreshToken);
-    revalidatePath('/', 'layout');
-    return { user: res.user, redirectUrl: '/onboarding' };
+    return { message: res.message, redirectUrl: '/check-email' };
   });
 }
 
@@ -69,21 +94,9 @@ export async function completeOnboardingAction(payload: unknown) {
     const parsed = setupProfileInput.parse(payload);
     const res = await goRequest<GoOnboardingResponse>('/profile/onboarding', {
       method: 'POST',
-      body: {
-        role: parsed.role,
-        goal: parsed.goal,
-        preference: parsed.preference,
-        department: parsed.department,
-        courseName: parsed.courseName,
-        courseCode: parsed.courseCode,
-        courseRoom: parsed.courseRoom,
-        course: parsed.course,
-        requestedClassIds: parsed.requestedClassIds,
-      },
+      body: parsed,
     });
-    if (res.accessToken) {
-      await setAuthCookies(res.accessToken);
-    }
+    if (res.accessToken) await setAuthCookies(res.accessToken);
     revalidatePath('/', 'layout');
     return { ...res, redirectUrl: '/dashboard' };
   });

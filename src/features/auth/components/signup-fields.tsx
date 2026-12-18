@@ -3,6 +3,7 @@
 import { FormFieldError } from '@/components/ui/field-error';
 import { Input } from '@/components/ui/input';
 import { PasswordInput } from '@/components/ui/password-input';
+import { PasswordStrength } from '@/components/ui/password-strength';
 
 export interface SignupDraft {
   fullName: string;
@@ -74,6 +75,7 @@ export function SignupSecretInputs(props: {
           placeholder="••••••••"
           disabled={disabled}
         />
+        <PasswordStrength value={values.password} />
         <FormFieldError errors={errors.password ?? []} submitted={submitted} />
       </div>
       <div className="field">
