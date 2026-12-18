@@ -16,6 +16,7 @@ import {
   CourseSchedulesSection,
 } from './course-form-sections';
 import { CourseOptionalStudents } from './course-optional-students';
+import { submitForm } from '@/lib/forms/submit-form';
 
 export interface CourseFormProps {
   mode: 'create' | 'edit';
@@ -125,7 +126,7 @@ export function CourseForm({
       onSubmit={(e) => {
         e.preventDefault();
         e.stopPropagation();
-        void form.handleSubmit();
+        void submitForm(form);
       }}
       className="space-y-4"
     >

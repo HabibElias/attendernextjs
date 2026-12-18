@@ -15,6 +15,7 @@ import {
   StudentLookupPills,
   useStudentEmailLookup,
 } from './student-email-lookup';
+import { submitForm } from '@/lib/forms/submit-form';
 
 interface BulkDraft {
   rawEmails: string;
@@ -145,7 +146,7 @@ export function BulkStudentsTanStackForm(props: {
       onSubmit={(e) => {
         e.preventDefault();
         e.stopPropagation();
-        void form.handleSubmit();
+        void submitForm(form);
       }}
       className="space-y-3.5"
     >

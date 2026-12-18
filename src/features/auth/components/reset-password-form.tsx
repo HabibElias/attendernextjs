@@ -10,6 +10,7 @@ import { strongPassword } from '@/lib/contracts/password-policy';
 import { zodFormValidator } from '@/lib/forms/zod-validator';
 import { resetPasswordAction } from '../actions/recovery-actions';
 import { ResetPasswordFields, type ResetDraft } from './reset-password-fields';
+import { submitForm } from '@/lib/forms/submit-form';
 
 const schema = z
   .object({
@@ -81,7 +82,7 @@ export function ResetPasswordForm({ token }: { token: string | null }) {
       className="space-y-4"
       onSubmit={(e) => {
         e.preventDefault();
-        void form.handleSubmit();
+        void submitForm(form);
       }}
     >
       <form.Subscribe selector={selectView}>

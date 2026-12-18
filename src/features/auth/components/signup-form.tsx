@@ -18,6 +18,7 @@ import {
   SignupSecretInputs,
   type SignupDraft,
 } from './signup-fields';
+import { submitForm } from '@/lib/forms/submit-form';
 
 const signupFormSchema = signupInput
   .omit({ captchaToken: true })
@@ -115,7 +116,7 @@ export function SignupForm() {
       onSubmit={(e) => {
         e.preventDefault();
         e.stopPropagation();
-        void form.handleSubmit();
+        void submitForm(form);
       }}
       noValidate
     >

@@ -12,6 +12,7 @@ import { zodFormValidator } from '@/lib/forms/zod-validator';
 import { loginAction } from '../actions/auth-actions';
 import { DemoButtons, LoginInputs, type LoginDraft } from './login-fields';
 import { MfaChallengeForm } from './mfa-challenge-form';
+import { submitForm } from '@/lib/forms/submit-form';
 
 function LoginSubmitBlock(props: {
   values: LoginDraft;
@@ -107,7 +108,7 @@ export function LoginForm() {
       onSubmit={(e) => {
         e.preventDefault();
         e.stopPropagation();
-        void form.handleSubmit();
+        void submitForm(form);
       }}
       noValidate
     >

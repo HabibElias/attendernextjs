@@ -15,6 +15,7 @@ import type {
   ExcuseRequestItem,
 } from '@/lib/types/attender';
 import { ExcuseFields } from './excuse-request-fields';
+import { submitForm } from '@/lib/forms/submit-form';
 
 function DialogHeader() {
   return (
@@ -83,7 +84,7 @@ function RequestFormBody(props: {
       onSubmit={(e) => {
         e.preventDefault();
         e.stopPropagation();
-        void form.handleSubmit();
+        void submitForm(form);
       }}
       className="mt-5 space-y-4"
     >

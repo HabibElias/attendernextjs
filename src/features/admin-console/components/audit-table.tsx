@@ -33,7 +33,7 @@ export function AuditTable({
             <div className="flex flex-wrap items-center gap-2">
               <TonePill tone={OUTCOME[e.outcome]}>{e.outcome}</TonePill>
               <span className="font-mono text-[12px] text-[var(--ink)]">
-                {e.category}.{e.action}
+                {e.action}
               </span>
               <span className="ml-auto text-[12px] text-[var(--muted)]">
                 #{e.id} · {formatDateTime(e.occurredAt)}

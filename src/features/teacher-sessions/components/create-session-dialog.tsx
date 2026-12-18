@@ -19,6 +19,7 @@ import {
   CreateSessionFields,
   type SessionDraftState,
 } from './session-launch-form';
+import { submitForm } from '@/lib/forms/submit-form';
 
 const sessionDraftSchema = z.object({
   classId: z.number().int().positive('Select a course to launch.'),
@@ -147,7 +148,7 @@ function CreateSessionForm({
       onSubmit={(e) => {
         e.preventDefault();
         e.stopPropagation();
-        void form.handleSubmit();
+        void submitForm(form);
       }}
       className="pt-4 space-y-5"
     >

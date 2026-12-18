@@ -14,15 +14,16 @@ export async function beginMfaSetupAction() {
   );
 }
 
+// No revalidatePath here: re-rendering the page would swap the setup flow for
+// the manage view before the one-time backup codes are shown. The flow
+// reloads the page itself once the user has saved them.
 export async function confirmMfaSetupAction(payload: unknown) {
-  return actionResult(async () => {
-    const res = await goRequest<{ codes: string[] }>('/account/mfa/enable', {
+  return actionResult(() =>
+    goRequest<{ codes: string[] }>('/account/mfa/enable', {
       method: 'POST',
       body: mfaCodeInput.parse(payload),
-    });
-    revalidatePath(PAGE);
-    return res;
-  });
+    }),
+  );
 }
 
 export async function regenerateBackupCodesAction(payload: unknown) {

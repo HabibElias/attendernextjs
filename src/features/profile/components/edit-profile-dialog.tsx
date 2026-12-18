@@ -14,6 +14,7 @@ import { updateProfileInput } from '@/lib/contracts/profile';
 import { zodFormValidator } from '@/lib/forms/zod-validator';
 import type { AppRole } from '@/lib/types/attender';
 import { ProfileFormInner } from './profile-edit-form';
+import { submitForm } from '@/lib/forms/submit-form';
 
 interface ProfileFormValues {
   fullName: string;
@@ -123,7 +124,7 @@ function EditProfilePopup({
         onSubmit={(e) => {
           e.preventDefault();
           e.stopPropagation();
-          void form.handleSubmit();
+          void submitForm(form);
         }}
         className="pt-4 space-y-4"
       >

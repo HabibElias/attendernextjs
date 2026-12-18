@@ -9,6 +9,7 @@ import { PasswordStrength } from '@/components/ui/password-strength';
 import { changePasswordInput } from '@/lib/contracts/auth';
 import { zodFormValidator } from '@/lib/forms/zod-validator';
 import { changePasswordAction } from '../actions/account-actions';
+import { submitForm } from '@/lib/forms/submit-form';
 
 type Draft = { currentPassword: string; newPassword: string };
 
@@ -94,10 +95,10 @@ export function ChangePasswordForm() {
     >
       <form
         noValidate
-        className="grid gap-4 md:grid-cols-2"
+        className="grid items-start gap-4 md:grid-cols-2"
         onSubmit={(e) => {
           e.preventDefault();
-          void form.handleSubmit();
+          void submitForm(form);
         }}
       >
         <form.Subscribe selector={selectView}>
